@@ -1,0 +1,4 @@
+interface:
+  display_name: "创业慧康 PC 售前原型"
+  short_description: "从售前需求整理可确认的提示词，并用公司 PC 规范和本地数据制作原型"
+  default_prompt: "用 $bsoft-pc-demo 帮我梳理 PC 演示需求，先给我一份可修改的制作提示词。"
