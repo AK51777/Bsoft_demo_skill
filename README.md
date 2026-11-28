@@ -1,6 +1,6 @@
 # bsoft-pc-demo
 
-用中文梳理 PC 售前演示需求，先出可修改的制作提示词，确认后生成可操作的本地原型。
+用中文将 PC 售前演示需求整理成可确认、可验收的页面开发规格，确认后制作可双击打开的本地 HTML 原型。
 
 ## 运行用例
 
@@ -10,10 +10,11 @@
 
 ## 项目中使用
 
-复制 `bsoft-pc-demo` 目录，让 AI 读取 [Skill 入口](bsoft-pc-demo/SKILL.md)。组件参数、最小调用及主题引用见 [组件指南](bsoft-pc-demo/references/components.md)。
+复制 `bsoft-pc-demo` 目录，让 AI 读取 [Skill 入口](bsoft-pc-demo/SKILL.md)。
 
-在公司项目中按 PC 规范制作时，从该项目有权访问的资料中取得设计规则和主题。公司资料目录为 `bsoft-pc-demo/references/pc/`，公司主题文件为 `bsoft-pc-demo/assets/pc/tokens.css`。这两个路径由仓库的白名单排除。
+1. 提供业务描述、招标条款或参考截图，要求「用 $bsoft-pc-demo 输出 PC Demo 页面开发规格」。按 [规格模板](bsoft-pc-demo/references/page-spec.md)审阅页面、字段、操作、数据口径和验收项。
+2. 确认最新版本，例如「确认规格 v1，请按该版制作并验收」。拿到入口后，按交付的顺序操作并核对验收结果。
 
-沿用用例的通用主题时，在需求中写「本次不用公司规范，请按通用主题制作」。
+公司版默认采用 PC V2.3.0，从有权访问的项目资料中取得规则和主题。公司规范索引位于 `bsoft-pc-demo/references/pc/index.md`，公司主题位于 `bsoft-pc-demo/assets/pc/tokens.css`。这些资料通过本地项目提供。使用公开用例的通用主题时，在需求中写「本次使用通用主题」。
 
-沿用用例的通用主题时，在需求中写「本次不用公司规范，请按通用主题制作」。
+组件参数、最小调用及主题引用见 [组件指南](bsoft-pc-demo/references/components.md)。
