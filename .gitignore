@@ -9,6 +9,10 @@
 !/bsoft-pc-demo/agents/
 !/bsoft-pc-demo/assets/
 !/bsoft-pc-demo/references/
+!/bsoft-pc-demo/scripts/
+
+/bsoft-pc-demo/scripts/*
+!/bsoft-pc-demo/scripts/pack_html.py
 
 /bsoft-pc-demo/agents/*
 !/bsoft-pc-demo/agents/openai.yaml
@@ -25,6 +29,7 @@
 
 /bsoft-pc-demo/assets/examples/*
 !/bsoft-pc-demo/assets/examples/preview.html
+!/bsoft-pc-demo/assets/examples/standalone.html
 !/bsoft-pc-demo/assets/examples/examples.css
 !/bsoft-pc-demo/assets/examples/data.js
 !/bsoft-pc-demo/assets/examples/app.js

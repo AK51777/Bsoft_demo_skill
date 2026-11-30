@@ -1,0 +1,2054 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>院内业务工作台</title>
+    <style>
+/* 通用演示主题。项目可用同名变量替换这组样式。 */
+:root {
+  --bf-font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  --bf-font-regular: 400;
+  --bf-font-bold: 700;
+  --bf-t1: 12px;
+  --bf-t2: 14px;
+  --bf-t3: 16px;
+  --bf-t4: 20px;
+  --bf-t6: 24px;
+  --bf-line-1: 18px;
+  --bf-line-2: 22px;
+  --bf-line-3: 24px;
+  --bf-line-4: 28px;
+  --bf-line-6: 32px;
+
+  --bf-gray-1: #ffffff;
+  --bf-gray-2: #f7f9f8;
+  --bf-gray-3: #eff3f0;
+  --bf-gray-4: #e7eee9;
+  --bf-gray-5: #d0dad4;
+  --bf-gray-7: #75837c;
+  --bf-gray-9: #52635a;
+  --bf-gray-11: #202e27;
+  --bf-bluegray-3: #dce5df;
+  --bf-bluegray-4: #cbd8d0;
+  --bf-background-color-2: #edf2ee;
+  --bf-background-color-4: var(--bf-gray-3);
+
+  --bf-theme-1: #eef8f2;
+  --bf-theme-2: #def1e6;
+  --bf-theme-3: #cae6d5;
+  --bf-theme-5: #649e83;
+  --bf-theme-6: #397c62;
+  --bf-theme-7: #28664f;
+  --bf-theme-8: #1e523f;
+  --bf-theme-11: #20392f;
+  --bf-theme-12: #192c25;
+
+  --bf-success-1: #edf7e7;
+  --bf-success-2: #deefda;
+  --bf-success-3: #cde6c4;
+  --bf-success-5: #76a366;
+  --bf-success-6: #528b42;
+  --bf-success-7: #36732c;
+  --bf-success-8: #295c21;
+  --bf-warning-1: #fff5e2;
+  --bf-warning-2: #faeccf;
+  --bf-warning-3: #f3dfb6;
+  --bf-warning-5: #c69857;
+  --bf-warning-6: #9b682c;
+  --bf-warning-7: #855021;
+  --bf-warning-8: #693f18;
+  --bf-error-1: #fff1ef;
+  --bf-error-2: #fbe4e1;
+  --bf-error-3: #f6d2cd;
+  --bf-error-5: #d27e75;
+  --bf-error-6: #b75349;
+  --bf-error-7: #a3443a;
+  --bf-error-8: #82352c;
+
+  --bf-margin-1: 4px;
+  --bf-margin-3: 12px;
+  --bf-margin-4: 16px;
+  --bf-padding-1: 4px;
+  --bf-padding-2: 8px;
+  --bf-padding-3: 12px;
+  --bf-padding-4: 16px;
+  --bf-padding-5: 24px;
+  --bf-size-1: 2px;
+  --bf-size-3: 8px;
+  --bf-size-5: 16px;
+  --bf-size-7: 24px;
+  --bf-size-8: 28px;
+  --bf-size-9: 32px;
+  --bf-size-11: 40px;
+  --bf-size-15: 56px;
+  --bf-radius-none: 0px;
+  --bf-radius-sm: 6px;
+  --bf-radius-md: 10px;
+  --bf-radius-circle: 9999px;
+  --bf-border-1: 1px solid var(--bf-gray-5);
+  --bf-border-2: 1px solid var(--bf-gray-4);
+  --bf-shadow-2: 0 6px 24px rgb(26 41 33 / 14%);
+  --bf-shadow-4: 0 3px 12px rgb(26 41 33 / 16%);
+  --bf-modal-scrim: rgb(20 32 25 / 48%);
+  --bf-loading-1: 16px;
+  --bf-loading-3: 32px;
+  --bf-task-dialog-min-height: 240px;
+}
+
+</style>
+    <style>
+/* 页面外框。带 --bf-shell- 前缀的是实现默认值。 */
+.bf-shell {
+  --bf-shell-sidebar: 200px;
+  --bf-shell-sidebar-collapsed: 60px;
+  --bf-shell-topbar: 56px;
+  --bf-shell-min-width: 1120px;
+  --bf-shell-top-workspace: 1200px;
+  display: grid;
+  min-inline-size: var(--bf-shell-min-width);
+  min-block-size: 100vh;
+  background: var(--bf-background-color-2);
+  color: var(--bf-gray-11);
+  font: var(--bf-font-regular) var(--bf-t2)/var(--bf-line-2) var(--bf-font-family);
+}
+
+.bf-shell *,
+.bf-dialog *,
+.bf-filter *,
+.bf-table-wrap *,
+.bf-pagination * {
+  box-sizing: border-box;
+}
+
+.bf-shell--side {
+  grid-template-columns: var(--bf-shell-sidebar) minmax(0, 1fr);
+}
+
+.bf-shell--side.bf-shell--collapsed {
+  grid-template-columns: var(--bf-shell-sidebar-collapsed) minmax(0, 1fr);
+}
+
+.bf-shell--top {
+  min-inline-size: calc(var(--bf-shell-top-workspace) + 2 * var(--bf-padding-5));
+}
+
+.bf-sidebar {
+  z-index: 1;
+  background: var(--bf-theme-11);
+  color: var(--bf-gray-1);
+}
+
+.bf-shell-column {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.bf-topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--bf-padding-5);
+  padding-inline: var(--bf-padding-5);
+  min-block-size: var(--bf-shell-topbar);
+  background: var(--bf-gray-1);
+  border-block-end: 1px solid var(--bf-bluegray-3);
+}
+
+.bf-shell--top .bf-topbar {
+  background: var(--bf-theme-7);
+  color: var(--bf-gray-1);
+  border-block-end: 0;
+}
+
+.bf-system-name {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--bf-shell-topbar);
+  font-size: var(--bf-t3);
+  font-weight: var(--bf-font-bold);
+  line-height: var(--bf-line-3);
+}
+
+.bf-sidebar .bf-system-name {
+  padding-inline: var(--bf-padding-4);
+  border-block-end: 1px solid rgb(255 255 255 / 12%);
+}
+
+.bf-shell--collapsed .bf-system-name {
+  visibility: hidden;
+}
+
+.bf-topbar .bf-sidebar-toggle {
+  flex: none;
+  color: var(--bf-theme-7);
+}
+
+.bf-shell-context {
+  color: var(--bf-gray-9);
+  font-size: var(--bf-t1);
+  line-height: var(--bf-line-1);
+}
+
+.bf-shell--top .bf-shell-context {
+  color: inherit;
+}
+
+.bf-shell-context:empty,
+.bf-shell-operator:empty {
+  display: none;
+}
+
+.bf-shell-operator {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.bf-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bf-padding-1);
+}
+
+.bf-sidebar .bf-nav {
+  padding-block: var(--bf-padding-3);
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--bf-padding-1);
+}
+
+.bf-nav[hidden],
+.bf-breadcrumb[hidden],
+.bf-workspace-tabs[hidden],
+.bf-dialog-footer[hidden] { display: none; }
+
+.bf-nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--bf-padding-2);
+  min-block-size: var(--bf-size-11);
+  padding: 0 var(--bf-padding-4);
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  text-decoration: none;
+  text-align: start;
+}
+
+button.bf-nav-item,
+a.bf-nav-item {
+  cursor: pointer;
+}
+
+.bf-nav-icon {
+  width: var(--bf-size-5);
+  text-align: center;
+}
+
+.bf-nav-icon--fallback,
+.bf-nav-hint {
+  display: none;
+}
+
+.bf-shell--collapsed .bf-nav-item {
+  position: relative;
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.bf-shell--collapsed .bf-nav-icon--fallback {
+  display: block;
+}
+
+.bf-shell--collapsed .bf-nav-label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.bf-shell--collapsed .bf-nav-item:is(:hover, :focus-visible) .bf-nav-hint {
+  display: block;
+  position: absolute;
+  inset-inline-start: calc(100% + 4px);
+  padding: var(--bf-padding-1) var(--bf-padding-2);
+  border-radius: var(--bf-radius-sm);
+  background: var(--bf-theme-11);
+  color: var(--bf-gray-1);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.bf-sidebar .bf-nav-item:hover {
+  background: var(--bf-theme-12);
+}
+
+.bf-sidebar .bf-nav-item[aria-current="page"] {
+  color: var(--bf-gray-1);
+  background: var(--bf-theme-7);
+  font-weight: var(--bf-font-bold);
+}
+
+.bf-nav-item:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+.bf-topbar .bf-nav-item {
+  border-radius: var(--bf-radius-sm);
+}
+
+.bf-topbar .bf-nav-item:hover {
+  background: rgb(255 255 255 / 30%);
+}
+
+.bf-topbar .bf-nav-item[aria-current="page"] {
+  background: var(--bf-gray-1);
+  color: var(--bf-theme-7);
+  font-weight: var(--bf-font-bold);
+}
+
+.bf-workspace-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--bf-padding-1);
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow-x: auto;
+  padding: 3px;
+}
+
+.bf-workspace-tab-group {
+  display: flex;
+  align-items: center;
+  flex: none;
+  min-block-size: 36px;
+  padding-inline-end: var(--bf-padding-1);
+  background: var(--bf-gray-2);
+  border: var(--bf-border-2);
+  border-radius: var(--bf-radius-sm);
+}
+
+.bf-workspace-tab-group:has([aria-selected="true"]) {
+  color: var(--bf-theme-7);
+  background: var(--bf-theme-1);
+  border-color: var(--bf-theme-7);
+}
+
+.bf-workspace-tab {
+  align-self: stretch;
+  max-inline-size: 260px;
+  overflow: hidden;
+  padding-inline: var(--bf-padding-3);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.bf-workspace-tab[aria-selected="true"] {
+  font-weight: var(--bf-font-bold);
+}
+
+.bf-workspace-tab:hover {
+  color: var(--bf-theme-7);
+}
+
+.bf-workspace-tab:focus-visible {
+  outline: 2px solid var(--bf-theme-7);
+  outline-offset: -2px;
+}
+
+.bf-workspace-tab-group .bf-workspace-tab-close {
+  width: 24px;
+  height: 24px;
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  padding: 0;
+}
+
+.bf-workspace-empty {
+  margin: 0;
+  padding: var(--bf-padding-5);
+  color: var(--bf-gray-9);
+}
+
+.bf-workspace {
+  flex: 1;
+  min-inline-size: 0;
+  padding: var(--bf-padding-4) var(--bf-padding-5) var(--bf-padding-5);
+}
+
+.bf-shell--top .bf-workspace {
+  box-sizing: content-box;
+  inline-size: var(--bf-shell-top-workspace);
+  margin-inline: auto;
+}
+
+.bf-breadcrumb ol {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--bf-padding-2);
+  padding: 0;
+  margin: 0 0 var(--bf-margin-3);
+  list-style: none;
+  color: var(--bf-gray-9);
+  font-size: var(--bf-t1);
+  line-height: var(--bf-line-1);
+}
+
+.bf-breadcrumb li + li::before {
+  content: "/";
+  margin-inline-end: var(--bf-padding-2);
+  color: var(--bf-gray-7);
+}
+
+.bf-breadcrumb [aria-current="page"] {
+  color: var(--bf-gray-11);
+  font-weight: var(--bf-font-bold);
+}
+
+.bf-breadcrumb a {
+  color: var(--bf-theme-7);
+}
+
+.bf-shell-footer {
+  padding: var(--bf-padding-3) var(--bf-padding-5);
+  color: var(--bf-gray-9);
+  font-size: var(--bf-t1);
+  line-height: var(--bf-line-1);
+}
+
+/* 控件高度。 */
+.bf-size-lg { --bf-control-size: var(--bf-size-11); }
+.bf-size-md { --bf-control-size: var(--bf-size-9); }
+.bf-size-sm { --bf-control-size: var(--bf-size-8); }
+.bf-size-xs { --bf-control-size: var(--bf-size-7); }
+
+/* 按钮。 */
+.bf-button {
+  --bf-button-tone-2: var(--bf-theme-2);
+  --bf-button-tone-3: var(--bf-theme-3);
+  --bf-button-tone-5: var(--bf-theme-5);
+  --bf-button-tone-6: var(--bf-theme-6);
+  --bf-button-tone-7: var(--bf-theme-7);
+  --bf-button-tone-8: var(--bf-theme-8);
+  --bf-button-height: var(--bf-control-size, var(--bf-size-9));
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--bf-padding-1);
+  vertical-align: middle;
+  block-size: var(--bf-button-height);
+  min-inline-size: calc(var(--bf-button-height) * 2);
+  padding: 0 calc(var(--bf-button-height) / 2);
+  border: 1px solid transparent;
+  border-radius: var(--bf-radius-sm);
+  background: var(--bf-gray-1);
+  color: var(--bf-gray-11);
+  white-space: nowrap;
+  font: var(--bf-font-regular) var(--bf-t2)/var(--bf-line-2) var(--bf-font-family);
+  cursor: pointer;
+}
+
+.bf-button[data-tone="success"] {
+  --bf-button-tone-2: var(--bf-success-2);
+  --bf-button-tone-3: var(--bf-success-3);
+  --bf-button-tone-5: var(--bf-success-5);
+  --bf-button-tone-6: var(--bf-success-6);
+  --bf-button-tone-7: var(--bf-success-7);
+  --bf-button-tone-8: var(--bf-success-8);
+}
+
+.bf-button[data-tone="warning"] {
+  --bf-button-tone-2: var(--bf-warning-2);
+  --bf-button-tone-3: var(--bf-warning-3);
+  --bf-button-tone-5: var(--bf-warning-5);
+  --bf-button-tone-6: var(--bf-warning-6);
+  --bf-button-tone-7: var(--bf-warning-7);
+  --bf-button-tone-8: var(--bf-warning-8);
+}
+
+.bf-button[data-tone="error"] {
+  --bf-button-tone-2: var(--bf-error-2);
+  --bf-button-tone-3: var(--bf-error-3);
+  --bf-button-tone-5: var(--bf-error-5);
+  --bf-button-tone-6: var(--bf-error-6);
+  --bf-button-tone-7: var(--bf-error-7);
+  --bf-button-tone-8: var(--bf-error-8);
+}
+
+.bf-button.bf-size-xs {
+  font-size: var(--bf-t1);
+  line-height: var(--bf-line-1);
+}
+
+.bf-button[data-shape="square"] { border-radius: var(--bf-radius-none); }
+.bf-button[data-shape="pill"] { border-radius: var(--bf-radius-circle); }
+
+.bf-button--primary {
+  background: var(--bf-button-tone-7);
+  color: var(--bf-gray-1);
+}
+.bf-button--primary:hover:not(:disabled) { background: var(--bf-button-tone-6); }
+.bf-button--primary:active:not(:disabled) { background: var(--bf-button-tone-8); }
+.bf-button--primary:disabled {
+  background: var(--bf-gray-5);
+  color: var(--bf-gray-7);
+}
+.bf-button--primary[data-loading="true"] {
+  background: var(--bf-button-tone-5);
+  color: var(--bf-gray-1);
+}
+.bf-button--primary[data-loading="true"] .bf-button-caption {
+  opacity: 0.5;
+}
+
+.bf-button--outline {
+  border-color: var(--bf-button-tone-7);
+  color: var(--bf-button-tone-7);
+}
+.bf-button--outline:hover:not(:disabled) { background: var(--bf-button-tone-2); }
+
+.bf-button--secondary {
+  border-color: var(--bf-gray-5);
+}
+.bf-button--secondary:hover:not(:disabled) {
+  border-color: var(--bf-button-tone-7);
+  color: var(--bf-button-tone-7);
+}
+
+.bf-button:is(.bf-button--outline, .bf-button--secondary):active:not(:disabled) {
+  background: var(--bf-button-tone-3);
+  border-color: var(--bf-button-tone-8);
+  color: var(--bf-button-tone-8);
+}
+.bf-button:is(.bf-button--outline, .bf-button--secondary):disabled {
+  background: var(--bf-gray-4);
+  border-color: var(--bf-gray-5);
+  color: var(--bf-gray-7);
+}
+.bf-button:is(.bf-button--outline, .bf-button--secondary)[data-loading="true"] {
+  background: var(--bf-button-tone-2);
+  border-color: var(--bf-button-tone-5);
+  color: var(--bf-button-tone-5);
+}
+
+.bf-button--text,
+.bf-button--icon {
+  min-inline-size: 0;
+  padding-inline: 0;
+  background: transparent;
+}
+.bf-button--text { color: var(--bf-button-tone-7); }
+.bf-button--text:hover:not(:disabled) { color: var(--bf-button-tone-6); }
+.bf-button--icon:hover:not(:disabled) { color: var(--bf-button-tone-7); }
+.bf-button:is(.bf-button--text, .bf-button--icon):active:not(:disabled) {
+  color: var(--bf-button-tone-8);
+}
+.bf-button:is(.bf-button--text, .bf-button--icon):disabled { color: var(--bf-gray-7); }
+.bf-button--icon,
+.bf-button[data-icon-only="true"] {
+  inline-size: var(--bf-button-height);
+  min-inline-size: var(--bf-button-height);
+  padding-inline: 0;
+}
+.bf-button-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bf-button:disabled {
+  cursor: not-allowed;
+}
+.bf-button[data-loading="true"] {
+  cursor: progress;
+}
+.bf-button[data-loading="true"] .bf-button-icon {
+  visibility: hidden;
+}
+.bf-button:focus-visible,
+.bf-page-button:focus-visible,
+.bf-control:focus-visible {
+  outline: 2px solid var(--bf-theme-7);
+  outline-offset: 2px;
+}
+
+.bf-spinner {
+  box-sizing: border-box;
+  display: inline-block;
+  flex: none;
+  inline-size: var(--bf-loading-1);
+  block-size: var(--bf-loading-1);
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: bf-spin 0.8s linear infinite;
+}
+.bf-button .bf-spinner {
+  display: none;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.bf-button[data-loading="true"] .bf-spinner { display: inline-block; }
+
+@keyframes bf-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-spinner { animation: none; }
+}
+
+/* 行内筛选。原生控件保留浏览器的输入行为。 */
+.bf-filter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--bf-padding-3) var(--bf-padding-4);
+  font: var(--bf-font-regular) var(--bf-t2)/var(--bf-line-2) var(--bf-font-family);
+  color: var(--bf-gray-11);
+}
+.bf-field,
+.bf-filter-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bf-padding-2);
+}
+.bf-field-label {
+  color: var(--bf-gray-9);
+  white-space: nowrap;
+}
+.bf-field-label[data-required="true"]::before {
+  content: "*";
+  color: var(--bf-error-7);
+  margin-inline-end: var(--bf-padding-1);
+}
+.bf-control {
+  box-sizing: border-box;
+  block-size: var(--bf-control-size, var(--bf-size-9));
+  min-inline-size: 0;
+  padding: 0 var(--bf-padding-2);
+  background-color: var(--bf-gray-1);
+  border: var(--bf-border-1);
+  border-radius: var(--bf-radius-sm);
+  color: var(--bf-gray-11);
+  font: var(--bf-font-regular) var(--bf-t2)/var(--bf-line-2) var(--bf-font-family);
+}
+.bf-filter .bf-control { inline-size: var(--bf-field-width, 168px); }
+.bf-filter.bf-size-lg .bf-control { padding-inline-start: var(--bf-padding-4); }
+.bf-control::placeholder { color: var(--bf-gray-7); }
+.bf-control:hover:not(:disabled),
+.bf-control:focus { border-color: var(--bf-theme-7); }
+.bf-control:disabled {
+  background-color: var(--bf-background-color-4);
+  color: var(--bf-gray-7);
+  cursor: not-allowed;
+}
+.bf-control[aria-invalid="true"] { border-color: var(--bf-error-7); }
+.bf-control[aria-invalid="true"]:focus-visible { outline-color: var(--bf-error-7); }
+
+select.bf-control {
+  appearance: none;
+  padding-inline-end: var(--bf-padding-5);
+  background-image: linear-gradient(45deg, transparent 50%, var(--bf-gray-9) 50%),
+    linear-gradient(135deg, var(--bf-gray-9) 50%, transparent 50%);
+  background-position: right 12px center, right 8px center;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+
+textarea.bf-control {
+  block-size: auto;
+  min-block-size: var(--bf-size-15);
+  max-block-size: 100px;
+  resize: vertical;
+  padding: var(--bf-padding-2);
+}
+
+/* 表格。 */
+.bf-table-wrap {
+  position: relative;
+  overflow: auto;
+}
+.bf-table {
+  inline-size: 100%;
+  border-spacing: 0;
+  color: var(--bf-gray-11);
+  font: var(--bf-font-regular) var(--bf-t2)/var(--bf-line-2) var(--bf-font-family);
+  --bf-table-row-height: var(--bf-size-11);
+}
+.bf-table--sm { --bf-table-row-height: var(--bf-size-9); }
+.bf-table :is(th, td) {
+  block-size: var(--bf-table-row-height);
+  padding: var(--bf-padding-1) var(--bf-padding-3);
+  border-block-end: var(--bf-border-1);
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.bf-table--sm :is(th, td) { padding-block: var(--bf-size-1); }
+.bf-table th {
+  font-weight: var(--bf-font-bold);
+  background: var(--bf-gray-4);
+}
+.bf-table--bordered th { border-block-start: var(--bf-border-1); }
+.bf-table--bordered :is(th, td) { border-inline-end: var(--bf-border-1); }
+.bf-table--bordered :is(th, td):first-child { border-inline-start: var(--bf-border-1); }
+.bf-table :is(th, td)[data-align="center"] { text-align: center; }
+.bf-table :is(th, td)[data-align="right"] { text-align: end; }
+
+.bf-table tbody tr { background: var(--bf-gray-1); }
+.bf-table--striped tbody tr[data-row-key]:nth-child(even) { background: var(--bf-gray-2); }
+.bf-table tbody tr[data-row-key]:hover { background: var(--bf-theme-1); }
+.bf-table tbody tr[data-row-key][data-highlighted="true"] { background: var(--bf-error-1); }
+.bf-table tbody tr[data-row-key][data-selected="true"] { background: var(--bf-theme-2); }
+.bf-table .bf-table-action { white-space: nowrap; }
+.bf-table .bf-table-empty {
+  block-size: 112px;
+  color: var(--bf-gray-9);
+  text-align: center;
+}
+.bf-table-progress {
+  position: absolute;
+  inset: var(--bf-table-row-height, var(--bf-size-11)) 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bf-padding-2);
+  background: rgb(255 255 255 / 76%);
+  color: var(--bf-theme-7);
+  font: var(--bf-t2)/var(--bf-line-2) var(--bf-font-family);
+}
+.bf-table-progress[hidden] { display: none; }
+.bf-table-progress .bf-spinner {
+  inline-size: var(--bf-loading-3);
+  block-size: var(--bf-loading-3);
+}
+
+/* 基础分页。 */
+.bf-pagination {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--bf-padding-3);
+  font: var(--bf-font-regular) var(--bf-t2)/var(--bf-line-2) var(--bf-font-family);
+}
+.bf-pagination-total { color: var(--bf-gray-9); }
+.bf-page-items {
+  display: flex;
+  align-items: center;
+  gap: var(--bf-padding-1);
+}
+.bf-page-button,
+.bf-page-gap {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--bf-size-9);
+  block-size: var(--bf-size-9);
+  padding: 0 var(--bf-padding-2);
+  border: 0;
+  border-radius: var(--bf-radius-sm);
+  background: transparent;
+  color: var(--bf-theme-11);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.bf-page-button { cursor: pointer; }
+.bf-page-arrow { color: var(--bf-gray-11); }
+.bf-page-button:hover:not(:disabled),
+.bf-page-button[aria-current="page"] { color: var(--bf-theme-7); }
+.bf-page-button[aria-current="page"] { font-weight: var(--bf-font-bold); }
+.bf-page-button:disabled {
+  color: var(--bf-gray-7);
+  cursor: not-allowed;
+}
+.bf-page-jump {
+  display: flex;
+  align-items: center;
+  gap: var(--bf-padding-1);
+}
+.bf-page-jump input { inline-size: 64px; }
+
+/* 任务类详情弹窗。 */
+.bf-dialog {
+  box-sizing: border-box;
+  inline-size: var(--bf-dialog-width, 640px);
+  max-inline-size: calc(100vw - 2 * var(--bf-padding-5));
+  min-block-size: min(var(--bf-task-dialog-min-height), calc(100vh - 2 * var(--bf-padding-5)));
+  max-block-size: calc(100vh - 2 * var(--bf-padding-5));
+  padding: 0;
+  border: 0;
+  border-radius: var(--bf-radius-md);
+  margin: auto;
+  background: var(--bf-gray-1);
+  color: var(--bf-gray-11);
+  box-shadow: var(--bf-shadow-2);
+  font: var(--bf-font-regular) var(--bf-t2)/var(--bf-line-2) var(--bf-font-family);
+}
+.bf-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.bf-dialog::backdrop { background: var(--bf-modal-scrim); }
+
+.bf-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bf-padding-2);
+  padding: var(--bf-padding-4) var(--bf-padding-5);
+}
+.bf-dialog-title {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--bf-t3);
+  font-weight: var(--bf-font-bold);
+  line-height: var(--bf-line-3);
+}
+.bf-dialog-close-mark {
+  position: relative;
+  inline-size: var(--bf-size-5);
+  block-size: var(--bf-size-5);
+}
+.bf-dialog-close-mark::before,
+.bf-dialog-close-mark::after {
+  content: "";
+  position: absolute;
+  inset: 50% 2px auto;
+  block-size: 1px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+.bf-dialog-close-mark::after { transform: rotate(-45deg); }
+.bf-dialog-body {
+  overflow: auto;
+  padding: 0 var(--bf-padding-5);
+}
+.bf-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--bf-padding-2);
+  flex-wrap: wrap;
+  padding: var(--bf-padding-4) var(--bf-padding-5);
+}
+.bf-detail-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--bf-padding-3) var(--bf-padding-4);
+  margin: 0;
+}
+.bf-detail-field[data-wide="true"] { grid-column: 1 / -1; }
+.bf-detail-fields dt,
+.bf-detail-fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.bf-detail-fields dt { color: var(--bf-gray-9); }
+.bf-detail-fields dd { margin-block-start: var(--bf-padding-1); }
+
+</style>
+    <style>
+body {
+  margin: 0;
+  background: var(--bf-background-color-2);
+}
+
+.example-stats,
+.example-results {
+  background: var(--bf-gray-1);
+  border: 1px solid var(--bf-bluegray-3);
+  border-radius: var(--bf-radius-sm);
+}
+
+.example-stats {
+  margin-block-end: var(--bf-margin-4);
+  padding: var(--bf-padding-4) var(--bf-padding-5);
+}
+.example-stats-heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--bf-padding-3);
+}
+.example-stats h2,
+.example-history h3 {
+  margin: 0;
+  font-size: var(--bf-t3);
+  line-height: var(--bf-line-3);
+}
+.example-scope {
+  color: var(--bf-gray-9);
+  font-size: var(--bf-t1);
+  line-height: var(--bf-line-1);
+}
+.example-counts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: var(--bf-margin-3) 0 0;
+}
+.example-count + .example-count {
+  border-inline-start: 1px solid var(--bf-bluegray-3);
+  padding-inline-start: var(--bf-padding-5);
+}
+.example-count dt {
+  color: var(--bf-gray-9);
+}
+.example-count dd {
+  margin: var(--bf-margin-1) 0 0;
+  font-size: var(--bf-t6);
+  line-height: var(--bf-line-6);
+  font-weight: var(--bf-font-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.example-results .bf-filter {
+  padding: var(--bf-padding-4);
+}
+.example-results .bf-pagination {
+  padding: var(--bf-padding-3) var(--bf-padding-4);
+}
+.example-results .bf-table-action {
+  text-align: center;
+}
+
+.example-status {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--bf-size-7);
+  padding: 0 var(--bf-padding-2);
+  border-radius: var(--bf-radius-sm);
+  background: var(--bf-gray-3);
+  color: var(--bf-gray-11);
+  font-size: var(--bf-t1);
+  line-height: var(--bf-line-1);
+  white-space: nowrap;
+}
+.example-status[data-tone="info"] {
+  background: var(--bf-theme-1);
+  color: var(--bf-theme-7);
+}
+.example-status[data-tone="warning"] {
+  background: var(--bf-warning-1);
+  color: var(--bf-warning-7);
+}
+.example-status[data-tone="success"] {
+  background: var(--bf-success-1);
+  color: var(--bf-success-7);
+}
+
+.example-section {
+  border-block-start: var(--bf-border-2);
+  margin-block-start: var(--bf-margin-4);
+  padding-block-start: var(--bf-padding-4);
+}
+.example-history ol {
+  margin: var(--bf-margin-3) 0 0;
+  padding: 0 0 0 var(--bf-padding-3);
+  list-style: none;
+}
+.example-history li {
+  position: relative;
+  padding: 0 0 var(--bf-padding-3) var(--bf-padding-4);
+  border-inline-start: 1px solid var(--bf-bluegray-4);
+}
+.example-history li:last-child {
+  padding-block-end: 0;
+  border-inline-start-color: transparent;
+}
+.example-history li::before {
+  content: "";
+  position: absolute;
+  inset-block-start: var(--bf-padding-2);
+  inset-inline-start: calc(-1 * var(--bf-padding-1));
+  width: var(--bf-size-3);
+  height: var(--bf-size-3);
+  border-radius: 50%;
+  background: var(--bf-theme-7);
+}
+.example-history-meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--bf-padding-3);
+}
+.example-history time,
+.example-history-actor {
+  color: var(--bf-gray-9);
+  font-size: var(--bf-t1);
+  line-height: var(--bf-line-1);
+  align-self: center;
+}
+.example-history p {
+  margin: var(--bf-margin-1) 0 0;
+}
+
+.example-rectification label {
+  display: block;
+  margin-block-end: var(--bf-margin-1);
+  color: var(--bf-gray-9);
+}
+.example-rectification textarea {
+  display: block;
+  width: 100%;
+}
+.example-validation {
+  margin: var(--bf-size-1) 0 0;
+  color: var(--bf-error-7);
+  font-size: var(--bf-t1);
+  line-height: var(--bf-line-1);
+}
+
+.example-messages {
+  z-index: 5;
+  position: fixed;
+  inset-block-start: var(--bf-padding-5);
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  font: var(--bf-t2)/var(--bf-line-2) var(--bf-font-family);
+}
+.example-message {
+  display: flex;
+  align-items: center;
+  gap: var(--bf-padding-2);
+  min-width: 320px;
+  min-height: 38px;
+  box-sizing: border-box;
+  padding: var(--bf-padding-2) var(--bf-padding-4);
+  border-radius: var(--bf-radius-sm);
+  box-shadow: var(--bf-shadow-4);
+  background: var(--bf-gray-1);
+  color: var(--bf-gray-11);
+}
+.example-message-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--bf-size-5);
+  height: var(--bf-size-5);
+  border-radius: 50%;
+  background: var(--bf-success-7);
+  color: var(--bf-gray-1);
+  font-size: var(--bf-t1);
+}
+
+</style>
+
+
+
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="feedback" class="example-messages" role="status" aria-live="polite"></div>
+    <noscript>请启用 JavaScript 以操作本地原型。</noscript>
+
+<script>
+(function () {
+  "use strict";
+
+  let dialogCount = 0;
+  let filterCount = 0;
+  let shellCount = 0;
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function appendValue(container, value) {
+    if (value instanceof Node) {
+      container.append(value);
+    } else if (value != null) {
+      container.append(String(value));
+    }
+  }
+
+  function spinner() {
+    const node = element("span", "bf-spinner");
+    node.setAttribute("aria-hidden", "true");
+    return node;
+  }
+
+  function createShell({
+    systemName, layout = "side", items = [], current, breadcrumbs = [],
+    context, operator, onNavigate, footer, workspaceTabs,
+    collapsible = layout === "side" && items.length > 0
+  } = {}) {
+    const root = element("div", "bf-shell bf-shell--" + layout);
+    const name = element("div", "bf-system-name", systemName);
+    const column = element("div", "bf-shell-column");
+    const header = element("header", "bf-topbar");
+    const contextNode = element("span", "bf-shell-context", context);
+    const operatorNode = element("span", "bf-shell-operator");
+    const menu = element("nav", "bf-nav");
+    menu.setAttribute("aria-label", "业务导航");
+    const shellId = ++shellCount;
+    const canCollapse = layout === "side" && collapsible;
+    const navigate = workspaceTabs ? (key) => tabs.open(key) : onNavigate;
+
+    const links = items.map((item) => {
+      const tag = item.href ? "a" : navigate ? "button" : "span";
+      const link = element(tag, "bf-nav-item");
+      if (tag === "a") link.href = item.href;
+      if (tag === "button") {
+        link.type = "button";
+        link.addEventListener("click", () => navigate(item.key));
+      }
+      if (item.icon || canCollapse) {
+        const icon = element("span", "bf-nav-icon", item.icon || "▤");
+        if (!item.icon) icon.classList.add("bf-nav-icon--fallback");
+        icon.setAttribute("aria-hidden", "true");
+        link.append(icon);
+      }
+      const label = element("span", "bf-nav-label", item.label);
+      link.append(label);
+      if (canCollapse) {
+        const hint = element("span", "bf-nav-hint", item.label);
+        hint.setAttribute("aria-hidden", "true");
+        link.append(hint);
+      }
+      menu.append(link);
+      return [item.key, link];
+    });
+
+    if (layout === "side") {
+      const sidebar = element("aside", "bf-sidebar");
+      sidebar.append(name, menu);
+      root.append(sidebar);
+      if (canCollapse) {
+        sidebar.id = "bf-sidebar-" + shellId;
+        const toggle = createButton({label: "收起菜单", variant: "icon", icon: "☰"});
+        toggle.classList.add("bf-sidebar-toggle");
+        toggle.setAttribute("aria-controls", sidebar.id);
+        function setCollapsed(collapsed) {
+          const label = collapsed ? "展开菜单" : "收起菜单";
+          root.classList.toggle("bf-shell--collapsed", collapsed);
+          toggle.setAttribute("aria-expanded", String(!collapsed));
+          toggle.setAttribute("aria-label", label);
+          toggle.title = label;
+        }
+        toggle.addEventListener("click", () => setCollapsed(toggle.getAttribute("aria-expanded") === "true"));
+        setCollapsed(false);
+        header.append(toggle);
+      }
+    } else {
+      header.append(name, menu);
+    }
+    menu.hidden = !links.length;
+
+    const workspace = element("main", "bf-workspace");
+    const trail = element("nav", "bf-breadcrumb");
+    trail.setAttribute("aria-label", "当前位置");
+    const trailList = element("ol");
+    trail.append(trailList);
+    const content = element("div", "bf-shell-content");
+    const tabs = workspaceTabs && createWorkspaceTabs({
+      ...workspaceTabs, shellId, items, content,
+      onChange(key) {
+        update({current: key});
+        workspaceTabs.onChange?.(key);
+      },
+      returnToMenu: (key) => links.find(([itemKey]) => itemKey === key)?.[1].focus()
+    });
+    header.append(tabs ? tabs.element : contextNode, operatorNode);
+    workspace.append(trail, content);
+    column.append(header, workspace);
+    if (footer != null) {
+      const bottom = element("footer", "bf-shell-footer");
+      appendValue(bottom, footer);
+      column.append(bottom);
+    }
+    root.append(column);
+
+    function update(next = {}) {
+      if ("current" in next) current = next.current;
+      if ("breadcrumbs" in next) breadcrumbs = next.breadcrumbs;
+      if ("operator" in next) operator = next.operator;
+      for (const [key, link] of links) {
+        if (key === current) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      }
+      trailList.replaceChildren(...breadcrumbs.map((entry, index) => {
+        const crumb = typeof entry === "string" ? {label: entry} : entry;
+        const item = element("li");
+        const isCurrent = index === breadcrumbs.length - 1;
+        if (isCurrent) item.setAttribute("aria-current", "page");
+        if (crumb.href && !isCurrent) {
+          const anchor = element("a", "", crumb.label);
+          anchor.href = crumb.href;
+          item.append(anchor);
+        } else {
+          item.textContent = crumb.label;
+        }
+        return item;
+      }));
+      trail.hidden = !breadcrumbs.length;
+      operatorNode.replaceChildren();
+      appendValue(operatorNode, operator);
+    }
+
+    update();
+    return {element: root, content, update, ...(tabs && {openPage: tabs.open})};
+  }
+
+  function createWorkspaceTabs({shellId, items, content, renderPage, onChange, returnToMenu}) {
+    const strip = element("div", "bf-workspace-tabs");
+    strip.setAttribute("role", "tablist");
+    strip.setAttribute("aria-label", "工作页签");
+    strip.hidden = true;
+    const empty = element("p", "bf-workspace-empty", "请从业务菜单打开页面。");
+    content.append(empty);
+    const pages = new Map();
+    let activeKey;
+    let nextId = 0;
+
+    function showTab(tab) {
+      const bounds = tab.parentElement.getBoundingClientRect();
+      const viewport = strip.getBoundingClientRect();
+      if (bounds.left < viewport.left) strip.scrollLeft += bounds.left - viewport.left;
+      if (bounds.right > viewport.right) strip.scrollLeft += bounds.right - viewport.right;
+    }
+
+    function activate(key) {
+      if (activeKey !== key) {
+        activeKey = key;
+        for (const [pageKey, {tab, panel}] of pages) {
+          const selected = pageKey === key;
+          tab.setAttribute("aria-selected", String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          panel.hidden = !selected;
+        }
+        onChange(key);
+      }
+      const active = pages.get(key);
+      if (active) showTab(active.tab);
+    }
+
+    function close(key) {
+      const keys = [...pages.keys()];
+      const index = keys.indexOf(key);
+      const {tab, panel} = pages.get(key);
+      const restoreFocus = tab.parentElement.contains(document.activeElement);
+      panel.remove();
+      tab.parentElement.remove();
+      pages.delete(key);
+      empty.hidden = pages.size > 0;
+      strip.hidden = !pages.size;
+      if (activeKey === key) activate(keys[index + 1] ?? keys[index - 1]);
+      else activate(activeKey);
+      if (restoreFocus) {
+        const active = pages.get(activeKey);
+        if (active) active.tab.focus({preventScroll: true});
+        else returnToMenu(key);
+      }
+    }
+
+    function open(key) {
+      const item = items.find((entry) => entry.key === key && !entry.href);
+      if (!item) return;
+      if (!pages.has(key)) {
+        const panel = element("section", "bf-workspace-panel");
+        const tab = element("button", "bf-workspace-tab", item.label);
+        const id = "bf-workspace-" + shellId + "-" + (++nextId);
+        tab.id = id + "-tab";
+        tab.type = "button";
+        tab.setAttribute("role", "tab");
+        tab.setAttribute("aria-controls", id);
+        tab.addEventListener("click", () => activate(key));
+        panel.id = id;
+        panel.setAttribute("role", "tabpanel");
+        panel.setAttribute("aria-labelledby", tab.id);
+        const closeButton = createButton({
+          label: "关闭" + item.label + "页签", variant: "icon", icon: "×", onClick: () => close(key)
+        });
+        closeButton.classList.add("bf-workspace-tab-close");
+        const group = element("div", "bf-workspace-tab-group");
+        group.setAttribute("role", "presentation");
+        group.append(tab, closeButton);
+        renderPage(key, panel);
+        content.append(panel);
+        strip.append(group);
+        pages.set(key, {tab, panel});
+        empty.hidden = true;
+        strip.hidden = false;
+      }
+      activate(key);
+    }
+
+    strip.addEventListener("keydown", (event) => {
+      const keys = [...pages.keys()];
+      const index = keys.indexOf(activeKey);
+      if (event.target !== pages.get(activeKey)?.tab) return;
+      const targets = {
+        ArrowLeft: keys.at(index - 1), ArrowRight: keys[(index + 1) % keys.length],
+        Home: keys[0], End: keys.at(-1)
+      };
+      if (!(event.key in targets)) return;
+      event.preventDefault();
+      const key = targets[event.key];
+      activate(key);
+      pages.get(key).tab.focus({preventScroll: true});
+    });
+    return {element: strip, open};
+  }
+
+  function setButtonState(button, options = {}) {
+    const {
+      disabled = button.dataset.disabled === "true",
+      loading = button.dataset.loading === "true"
+    } = options;
+    button.dataset.disabled = String(disabled);
+    button.dataset.loading = String(loading);
+    button.disabled = disabled || loading;
+    if (loading) button.setAttribute("aria-busy", "true");
+    else button.removeAttribute("aria-busy");
+  }
+
+  function createButton({
+    label, variant = "primary", tone = "theme", size = "md", shape = "rounded",
+    type = "button", disabled = false, loading = false, icon, iconOnly = variant === "icon",
+    onClick, ariaLabel
+  }) {
+    const button = element("button", "bf-button bf-button--" + variant + " bf-size-" + size);
+    button.type = type;
+    button.dataset.shape = shape;
+    button.dataset.tone = tone;
+    button.dataset.iconOnly = String(iconOnly);
+    if (ariaLabel || iconOnly) button.setAttribute("aria-label", ariaLabel ?? label);
+    if (icon != null) {
+      const iconNode = element("span", "bf-button-icon");
+      iconNode.setAttribute("aria-hidden", "true");
+      appendValue(iconNode, icon);
+      button.append(iconNode);
+    }
+    if (!iconOnly) button.append(element("span", "bf-button-caption", label));
+    button.append(spinner());
+    if (onClick) button.addEventListener("click", onClick);
+    setButtonState(button, {disabled, loading});
+    return button;
+  }
+
+  function createFilterBar({
+    fields, values = {}, size = "md", submitLabel = "查询", resetLabel = "重置",
+    onSubmit, onReset = onSubmit
+  }) {
+    const form = element("form", "bf-filter bf-size-" + size);
+    form.setAttribute("aria-label", "筛选条件");
+    const initial = {};
+    const controls = new Map();
+    const instance = ++filterCount;
+    for (const [index, field] of fields.entries()) {
+      const wrapper = element("div", "bf-field");
+      const label = element("label", "bf-field-label", field.label);
+      const control = element(field.type === "select" ? "select" : "input", "bf-control");
+      control.id = "bf-filter-" + instance + "-" + index;
+      label.htmlFor = control.id;
+      control.name = field.name;
+      control.disabled = Boolean(field.disabled);
+      control.required = Boolean(field.required);
+      label.dataset.required = String(control.required);
+      if (field.width) control.style.setProperty("--bf-field-width", field.width);
+      if (field.type === "select") {
+        for (const item of field.options ?? []) {
+          const option = new Option(item.label, item.value);
+          option.disabled = Boolean(item.disabled);
+          control.add(option);
+        }
+      } else {
+        control.type = field.type ?? "text";
+        control.placeholder = field.placeholder ?? "";
+        for (const key of ["min", "max", "step", "maxLength"]) {
+          if (field[key] != null) control[key] = field[key];
+        }
+      }
+      control.value = values[field.name] ?? field.value ?? control.value;
+      initial[field.name] = control.value;
+      controls.set(field.name, control);
+      wrapper.append(label, control);
+      form.append(wrapper);
+    }
+
+    function getValues() {
+      return Object.fromEntries([...controls].map(([key, control]) => [key, control.value]));
+    }
+
+    function setValues(patch) {
+      for (const [name, value] of Object.entries(patch)) {
+        const control = controls.get(name);
+        if (control) control.value = value ?? "";
+      }
+    }
+
+    const actions = element("div", "bf-filter-actions");
+    actions.append(
+      createButton({label: submitLabel, type: "submit", variant: "outline", size}),
+      createButton({label: resetLabel, type: "reset", variant: "secondary", size})
+    );
+    form.append(actions);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      onSubmit?.(getValues());
+    });
+    form.addEventListener("reset", (event) => {
+      event.preventDefault();
+      setValues(initial);
+      onReset?.(getValues());
+    });
+
+    return {element: form, getValues, setValues};
+  }
+
+  function createTable({
+    label = "业务列表", columns, size = "md", striped = false, bordered = false,
+    getRowKey = (row) => row.id, onDetail, detailLabel = "查看", emptyText = "暂无数据"
+  }) {
+    const wrap = element("div", "bf-table-wrap");
+    const table = element("table", "bf-table bf-table--" + size);
+    table.classList.toggle("bf-table--striped", striped);
+    table.classList.toggle("bf-table--bordered", bordered);
+    table.setAttribute("aria-label", label);
+    if (size === "sm") wrap.style.setProperty("--bf-table-row-height", "var(--bf-size-9)");
+
+    const colgroup = element("colgroup");
+    const header = table.createTHead().insertRow();
+    for (const column of columns) {
+      const col = element("col");
+      if (column.width) col.style.width = column.width;
+      colgroup.append(col);
+      const cell = element("th", "", column.label);
+      cell.scope = "col";
+      cell.dataset.align = column.align ?? "left";
+      header.append(cell);
+    }
+    if (onDetail) {
+      const col = element("col");
+      col.style.width = "80px";
+      colgroup.append(col);
+      const cell = element("th", "bf-table-action", "操作");
+      cell.scope = "col";
+      header.append(cell);
+    }
+    table.prepend(colgroup);
+
+    const body = table.createTBody();
+    const busy = element("div", "bf-table-progress");
+    busy.setAttribute("role", "status");
+    busy.append(spinner(), document.createTextNode("加载中"));
+    busy.hidden = true;
+    wrap.append(table, busy);
+
+    function render(rows, {loading = false, selectedKey, highlightedKeys = []} = {}) {
+      table.setAttribute("aria-busy", String(loading));
+      busy.hidden = !loading;
+      body.inert = loading;
+      const output = document.createDocumentFragment();
+      const highlighted = new Set(highlightedKeys.map(String));
+      if (!rows.length) {
+        const row = element("tr");
+        const cell = element("td", "bf-table-empty", loading ? "" : emptyText);
+        cell.colSpan = columns.length + Number(Boolean(onDetail));
+        row.append(cell);
+        output.append(row);
+      }
+      for (const [index, record] of rows.entries()) {
+        const key = String(getRowKey(record));
+        const row = element("tr");
+        row.dataset.rowKey = key;
+        row.dataset.selected = String(selectedKey != null && String(selectedKey) === key);
+        row.dataset.highlighted = String(highlighted.has(key));
+        for (const column of columns) {
+          const cell = element("td");
+          cell.dataset.align = column.align ?? "left";
+          const value = record[column.key];
+          appendValue(cell, column.render ? column.render(value, record, index) : value ?? "—");
+          row.append(cell);
+        }
+        if (onDetail) {
+          const cell = element("td", "bf-table-action");
+          const button = createButton({label: detailLabel, ariaLabel: detailLabel + " " + key, variant: "text", size: "xs"});
+          button.addEventListener("click", () => onDetail(record, button));
+          cell.append(button);
+          row.append(cell);
+        }
+        output.append(row);
+      }
+      body.replaceChildren(output);
+    }
+
+    render([]);
+    return {element: wrap, render};
+  }
+
+  function pageItems(page, last) {
+    if (last <= 7) return Array.from({length: last}, (_, index) => index + 1);
+    const start = Math.min(Math.max(2, page - 2), last - 5);
+    const items = [1];
+    if (start > 2) items.push("…");
+    for (let number = start; number < start + 5; number++) items.push(number);
+    if (start + 5 < last) items.push("…");
+    items.push(last);
+    return items;
+  }
+
+  function createPagination({
+    pageSizes = [10, 20, 50], showTotal = true, allowJump = false, onChange
+  } = {}) {
+    const nav = element("nav", "bf-pagination");
+    nav.setAttribute("aria-label", "分页");
+    const totalText = element("span", "bf-pagination-total");
+    totalText.setAttribute("aria-live", "polite");
+    const items = element("div", "bf-page-items");
+    const pageSizeSelect = element("select", "bf-control");
+    pageSizeSelect.setAttribute("aria-label", "每页条数");
+    pageSizeSelect.dataset.pageFocus = "size";
+    const jump = element("form", "bf-page-jump");
+    const jumpInput = element("input", "bf-control");
+    jumpInput.type = "number";
+    jumpInput.min = "1";
+    jumpInput.step = "1";
+    jumpInput.required = true;
+    jumpInput.setAttribute("aria-label", "跳至页码");
+    jumpInput.dataset.pageFocus = "jump";
+    jump.append("跳至", jumpInput, "页");
+    if (showTotal) nav.append(totalText);
+    nav.append(items);
+    if (allowJump) nav.append(jump);
+    if (pageSizes.length) nav.append(pageSizeSelect);
+
+    let currentPage;
+    let currentSize;
+    let lastPage;
+    let blocked;
+
+    function change(page, pageSize) {
+      if (blocked || (page === currentPage && pageSize === currentSize)) return;
+      onChange?.({page, pageSize});
+    }
+
+    function pageButton(key, text, name, target, disabled) {
+      const button = element("button", "bf-page-button", text);
+      button.type = "button";
+      button.dataset.pageFocus = String(key);
+      button.setAttribute("aria-label", name);
+      button.disabled = disabled;
+      button.addEventListener("click", () => change(target, currentSize));
+      return button;
+    }
+
+    function render({page = 1, pageSize = pageSizes[0] ?? 10, total = 0, disabled = false} = {}) {
+      const focused = nav.contains(document.activeElement) ? document.activeElement.dataset.pageFocus : undefined;
+      currentSize = Math.max(1, Math.trunc(pageSize) || 1);
+      total = Math.max(0, Math.trunc(total) || 0);
+      lastPage = Math.max(1, Math.ceil(total / currentSize));
+      currentPage = Math.min(lastPage, Math.max(1, Math.trunc(page) || 1));
+      blocked = disabled || total === 0;
+      const totalLabel = "共 " + total + " 条数据";
+      if (totalText.textContent !== totalLabel) totalText.textContent = totalLabel;
+
+      const previous = pageButton("previous", "‹", "上一页", currentPage - 1, blocked || currentPage === 1);
+      const next = pageButton("next", "›", "下一页", currentPage + 1, blocked || currentPage === lastPage);
+      previous.classList.add("bf-page-arrow");
+      next.classList.add("bf-page-arrow");
+      const buttons = pageItems(currentPage, lastPage).map((number) => {
+        if (number === "…") return element("span", "bf-page-gap", number);
+        const button = pageButton(number, number, "第 " + number + " 页", number, blocked);
+        if (number === currentPage) button.setAttribute("aria-current", "page");
+        return button;
+      });
+      items.replaceChildren(previous, ...buttons, next);
+
+      pageSizeSelect.disabled = blocked;
+      if (pageSizes.length) {
+        const sizes = [...new Set([...pageSizes, currentSize])].sort((a, b) => a - b);
+        pageSizeSelect.replaceChildren(...sizes.map((size) => new Option(size + " 条/页", size)));
+        pageSizeSelect.value = String(currentSize);
+      }
+      jumpInput.disabled = blocked;
+      jumpInput.max = String(lastPage);
+      jumpInput.value = "";
+
+      if (focused && !nav.contains(document.activeElement)) {
+        const target = [...nav.querySelectorAll("[data-page-focus]")]
+          .find((item) => item.dataset.pageFocus === focused && !item.disabled);
+        (target ?? nav.querySelector('[aria-current="page"]:not(:disabled)'))?.focus();
+      }
+    }
+
+    pageSizeSelect.addEventListener("change", () => change(1, Number(pageSizeSelect.value)));
+    jump.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const target = jumpInput.valueAsNumber;
+      if (Number.isInteger(target) && target >= 1 && target <= lastPage) change(target, currentSize);
+    });
+
+    render();
+    return {element: nav, render};
+  }
+
+  function createDetailDialog({width = 640, beforeClose} = {}) {
+    const dialog = element("dialog", "bf-dialog");
+    dialog.style.setProperty("--bf-dialog-width", width + "px");
+    const header = element("header", "bf-dialog-header");
+    const titleNode = element("h2", "bf-dialog-title");
+    titleNode.id = "bf-dialog-title-" + ++dialogCount;
+    dialog.setAttribute("aria-labelledby", titleNode.id);
+    const closeButton = createButton({
+      label: "关闭弹窗", icon: element("span", "bf-dialog-close-mark"),
+      variant: "icon", size: "xs", onClick: close
+    });
+    closeButton.autofocus = true;
+    header.append(titleNode, closeButton);
+    const body = element("div", "bf-dialog-body");
+    const footer = element("footer", "bf-dialog-footer");
+    dialog.append(header, body, footer);
+    let opener;
+    let returnFocus;
+
+    function close() {
+      if (beforeClose?.() !== false) dialog.close();
+    }
+
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      close();
+    });
+
+    dialog.addEventListener("close", () => {
+      if (dialog.open) return;
+      const target = typeof returnFocus === "function" ? returnFocus() : returnFocus;
+      for (const node of [target, opener]) {
+        if (node?.isConnected && !node.disabled) {
+          node.focus();
+          break;
+        }
+      }
+    });
+
+    function update({title, fields = [], content, actions}) {
+      const focusInsideContent = body.contains(document.activeElement) || footer.contains(document.activeElement);
+      titleNode.textContent = title;
+      body.replaceChildren();
+      if (fields.length) {
+        const description = element("dl", "bf-detail-fields");
+        for (const field of fields) {
+          const item = element("div", "bf-detail-field");
+          item.dataset.wide = String(Boolean(field.wide));
+          const value = element("dd");
+          appendValue(value, field.value ?? "—");
+          item.append(element("dt", "", field.label), value);
+          description.append(item);
+        }
+        body.append(description);
+      }
+      appendValue(body, content);
+      const buttons = actions ?? [{label: "关闭", variant: "secondary", onClick: close}];
+      footer.replaceChildren(...buttons.map((button) => button instanceof Node ? button : createButton(button)));
+      footer.hidden = !buttons.length;
+      if (dialog.open && focusInsideContent) closeButton.focus();
+    }
+
+    function open(config) {
+      if (!dialog.open) opener = document.activeElement;
+      returnFocus = config.returnFocus;
+      update(config);
+      if (!dialog.open) dialog.showModal();
+    }
+
+    return {element: dialog, open, update, close};
+  }
+
+  window.BsoftPC = Object.freeze({
+    createShell, createButton, setButtonState, createFilterBar, createTable, createPagination, createDetailDialog
+  });
+})();
+
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  const time = (stamp) => "2026-11-" + stamp.replace(" ", "T") + ":00+08:00";
+  const key = (prefix, sequence) => prefix + "-202611-" + String(sequence).padStart(3, "0");
+
+  // 已提交项附整改说明，已归档项再附复核事件。
+  const issues = [
+    ["04 09:20", "门诊部", "交接记录", "交接台账缺少交班时间", "一般", "补记交班时间并由交班主管复核。", true],
+    ["05 15:40", "呼吸内科", "设备管理", "制氧设备点检单未记录点检结果", "一般", "补录本轮点检结果并核对设备编号。", true],
+    ["06 09:05", "心血管内科", "交接记录", "监护设备交接表缺少接班签名", "一般", "补充接班签名，次日班前核看。"],
+    ["07 11:10", "急诊科", "物资管理", "备用物资清点表未标明清点批次", "一般", "按盘点日期补写批次并更新台账。", true],
+    ["10 08:50", "呼吸内科", "环境管理", "治疗室消毒执行表缺少班次", "一般"],
+    ["11 13:35", "门诊部", "标识管理", "分诊区标牌未同步更新窗口编号", "一般"],
+    ["12 10:15", "手术室", "设备管理", "器械周转登记中两条编号重复", "重点", "核对实物，复核并更正两条周转记录。", true],
+    ["13 16:05", "呼吸内科", "交接记录", "氧气瓶领用交接未列余量", "一般", "补记领用及交接余量。"],
+    ["16 09:30", "心血管内科", "设备管理", "监护仪点检记录缺少设备编号", "一般"],
+    ["17 10:55", "急诊科", "交接记录", "抢救车交接后未回填核查结果", "重点", "补写核查结果，核对封条编号。"],
+    ["18 14:15", "呼吸内科", "物资管理", "耗材备用箱清点数量未回填", "一般", "补录清点数量，盘点人员复签。", true],
+    ["19 09:10", "手术室", "标识管理", "清洁物品存放区的分区标识破损", "一般"],
+    ["20 11:35", "呼吸内科", "设备管理", "治疗车例检记录未标明异常项", "一般"],
+    ["23 08:55", "心血管内科", "环境管理", "操作台清洁签核时间填写不全", "一般", "补录班次和签核时间，完成抽核。", true],
+    ["24 10:25", "急诊科", "物资管理", "备用电极片补货记录未做验收登记", "重点"],
+    ["25 09:45", "门诊部", "交接记录", "午间替班记录缺少交接人", "一般"],
+    ["26 13:40", "手术室", "设备管理", "设备台账与现场位置记录不一致", "重点"],
+    ["27 09:15", "呼吸内科", "设备管理", "雾化设备清洁记录缺少复核人", "一般"]
+  ].map(([stamp, department, category, subject, priority, rectification, reviewed], index) => {
+    const registeredAt = time(stamp);
+    const history = [{
+      action: "登记问题", state: "待整改", at: registeredAt,
+      actor: index % 2 ? "质控巡查员 · 周敏" : "质控巡查员 · 陈宁",
+      note: "列入" + department + "整改台账。"
+    }];
+    if (rectification) {
+      const submittedAt = Date.parse(registeredAt) + 26 * 60 * 60 * 1000;
+      history.push({
+        action: "提交整改", state: "待复核", at: new Date(submittedAt).toISOString(),
+        actor: department + "联络员", note: rectification
+      });
+      if (reviewed) {
+        history.push({
+          action: "复核归档", state: "已归档", at: new Date(submittedAt + 18 * 60 * 60 * 1000).toISOString(),
+          actor: "质量管理科复核员", note: "已核对整改内容和对应记录。"
+        });
+      }
+    }
+    return {id: key("QC", index + 1), department, category, subject, priority, registeredAt, history};
+  }).reverse();
+
+  // 工时是派工前预计值，单位为分钟。
+  const tickets = [
+    ["10 08:15", "门诊楼", "收费服务台", "DYJ-021", "票据打印机", "普通", 45, "已完成", "出纸偏斜，需清洁进纸通道。"],
+    ["11 10:30", "住院楼", "心血管病区", "PDA-038", "移动护理终端", "普通", 60, "已完成", "终端无法充电，检查底座与电源线。"],
+    ["12 14:50", "医技楼", "检验科", "SMQ-008", "条码扫描器", "紧急", 30, "已完成", "质控样本标签间歇性无法识读。"],
+    ["13 09:25", "门诊楼", "预检分诊台", "XSQ-013", "分诊显示屏", "普通", 80, "已完成", "排队号码显示区域偶发闪烁。"],
+    ["16 11:20", "住院楼", "呼吸病区", "GZJ-103", "护士站工作站", "普通", 90, "处理中", "登录后读取科室任务列表缓慢。"],
+    ["17 13:45", "门诊楼", "检验采样点", "DYJ-033", "标签打印机", "普通", 40, "已完成", "标签未按设定间距定位。"],
+    ["18 15:10", "医技楼", "影像登记处", "SMQ-015", "证件扫描仪", "普通", 60, "已完成", "扫描图像边缘有连续黑条。"],
+    ["19 10:05", "住院楼", "骨科病区", "HJJ-011", "床旁呼叫终端", "紧急", 120, "处理中", "一处床旁终端无声音反馈，已启用备用终端。"],
+    ["20 09:10", "门诊楼", "门诊药房", "SMQ-012", "药品条码扫描器", "紧急", 45, "处理中", "扫描器连接间歇中断，已换用备用设备。"],
+    ["23 09:55", "医技楼", "超声登记处", "GZJ-078", "登记工作站", "普通", 100, "待派工", "显示器偶发无信号，需现场确认线缆。"],
+    ["24 16:20", "住院楼", "入出院服务台", "DYJ-041", "清单打印机", "普通", 60, "待派工", "连打清单时第二张漏打。"],
+    ["25 07:55", "门诊楼", "挂号服务台", "DPJ-007", "读卡终端", "紧急", 70, "处理中", "读取慢，换卡测试后仍间歇失败。"],
+    ["26 14:15", "医技楼", "功能检查区", "XSQ-016", "候诊叫号屏", "普通", 85, "待派工", "候诊屏音量调节失效。"],
+    ["27 08:40", "门诊楼", "门诊导诊台", "DPJ-009", "自助指引终端", "普通", 50, "待派工", "触摸定位偏移，需要重新校准。"]
+  ].map(([stamp, building, department, assetCode, asset, priority, effort, state, fault], index) => ({
+    id: key("WX", index + 1), building, department, assetCode, asset, priority, effort,
+    state, fault, reportedAt: time(stamp)
+  })).reverse();
+
+  window.BsoftExampleData = {issues, tickets};
+})();
+
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  const {createShell, createButton, createFilterBar, createTable, createPagination, createDetailDialog} = window.BsoftPC;
+  const {issues, tickets} = window.BsoftExampleData;
+  const businessTime = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  });
+  const formatTime = (stamp) => businessTime.format(new Date(stamp));
+  const issueState = (record) => record.history.at(-1).state;
+  const syntheticDay = "2026-11-27";
+  let nextDemoAction = Date.parse(syntheticDay + "T10:30:00+08:00");
+  let feedbackTimer;
+
+  function node(tag, className, text) {
+    const result = document.createElement(tag);
+    if (className) result.className = className;
+    if (text != null) result.textContent = text;
+    return result;
+  }
+
+  const tones = {
+    "待整改": "warning", "待复核": "info", "已归档": "success",
+    "待派工": "warning", "处理中": "info", "已完成": "success"
+  };
+  function statusTag(state) {
+    const tag = node("span", "example-status", state);
+    tag.dataset.tone = tones[state];
+    return tag;
+  }
+
+  function summary(label, value, wide = false) {
+    return {label, value, wide};
+  }
+
+  const scenarios = {
+    quality: {
+      title: "质控问题台账",
+      module: "质量管理",
+      operator: "科室质控联络员",
+      records: issues,
+      scopeKey: "department",
+      scopeLabel: "科室",
+      searchLabel: "问题关键词",
+      searchPrompt: "问题编号或描述",
+      search: (row) => [row.id, row.subject, row.category],
+      states: ["待整改", "待复核", "已归档"],
+      state: issueState,
+      columns: [
+        {key: "id", label: "问题编号", width: "148px"},
+        {key: "department", label: "科室", width: "112px"},
+        {key: "subject", label: "问题描述"},
+        {key: "category", label: "问题类型", width: "112px"},
+        {key: "registeredAt", label: "登记时间", width: "150px", render: formatTime},
+        {key: "priority", label: "级别", width: "72px"},
+        {key: "state", label: "整改状态", width: "96px", render: (_, row) => statusTag(issueState(row))}
+      ],
+      details: (row) => [
+        summary("问题编号", row.id), summary("整改状态", statusTag(issueState(row))),
+        summary("责任科室", row.department), summary("登记时间", formatTime(row.registeredAt)),
+        summary("问题类型", row.category), summary("级别", row.priority),
+        summary("问题描述", row.subject, true)
+      ]
+    },
+    equipment: {
+      title: "设备维修工单",
+      module: "设备管理",
+      operator: "设备科调度员",
+      records: tickets,
+      scopeKey: "building",
+      scopeLabel: "楼栋",
+      searchLabel: "工单关键词",
+      searchPrompt: "工单号、设备名称或编号",
+      search: (row) => [row.id, row.asset, row.assetCode],
+      states: ["待派工", "处理中", "已完成"],
+      state: (row) => row.state,
+      columns: [
+        {key: "id", label: "工单编号", width: "148px"},
+        {key: "asset", label: "设备名称"},
+        {key: "building", label: "楼栋", width: "92px"},
+        {key: "department", label: "报修部门", width: "120px"},
+        {key: "effort", label: "预计工时（分钟）", width: "136px", align: "right"},
+        {key: "reportedAt", label: "报修时间", width: "150px", render: formatTime},
+        {key: "state", label: "工单状态", width: "96px", render: statusTag}
+      ],
+      details: (row) => [
+        summary("工单编号", row.id), summary("工单状态", statusTag(row.state)),
+        summary("设备编号", row.assetCode), summary("设备名称", row.asset),
+        summary("楼栋", row.building), summary("报修部门", row.department),
+        summary("报修时间", formatTime(row.reportedAt)), summary("优先级", row.priority),
+        summary("预计工时", row.effort + " 分钟"), summary("故障描述", row.fault, true)
+      ]
+    }
+  };
+
+  const shell = createShell({
+    systemName: "院内业务工作台",
+    items: [
+      {key: "quality", label: scenarios.quality.title, icon: "▤"},
+      {key: "equipment", label: scenarios.equipment.title, icon: "▧"}
+    ],
+    workspaceTabs: {
+      renderPage: mount,
+      onChange(key) {
+        const config = scenarios[key];
+        shell.update({operator: config?.operator, breadcrumbs: config ? [config.module, config.title] : []});
+        document.title = config ? config.title + " · 院内业务工作台" : "院内业务工作台";
+        showFeedback();
+      }
+    }
+  });
+  const modal = createDetailDialog();
+  document.getElementById("app").append(shell.element, modal.element);
+
+  function showFeedback(text) {
+    const target = document.getElementById("feedback");
+    window.clearTimeout(feedbackTimer);
+    target.replaceChildren();
+    if (!text) return;
+    const message = node("div", "example-message", text);
+    const icon = node("span", "example-message-icon", "✓");
+    icon.setAttribute("aria-hidden", "true");
+    message.prepend(icon);
+    target.append(message);
+    feedbackTimer = window.setTimeout(() => target.replaceChildren(), 1500);
+  }
+
+  function historySection(record) {
+    const section = node("section", "example-section example-history");
+    const list = node("ol");
+    for (const entry of record.history) {
+      const event = node("li");
+      const meta = node("div", "example-history-meta");
+      const when = node("time", "", formatTime(entry.at));
+      when.dateTime = entry.at;
+      meta.append(node("strong", "", entry.action), node("span", "example-history-actor", entry.actor), when);
+      event.append(meta, node("p", "", entry.note));
+      list.append(event);
+    }
+    section.append(node("h3", "", "处理记录"), list);
+    return section;
+  }
+
+  function countItem(label, count) {
+    const group = node("div", "example-count");
+    group.append(node("dt", "", label), node("dd", "", count));
+    return group;
+  }
+
+  function mount(key, panel) {
+    const config = scenarios[key];
+    let filters = {scope: "", state: "", query: ""};
+    let page = 1;
+    let pageSize = 5;
+    const stats = node("section", "example-stats");
+    const statsHeading = node("div", "example-stats-heading");
+    const counts = node("dl", "example-counts");
+    statsHeading.append(node("h2", "", "状态统计"),
+      node("span", "example-scope", "按" + config.scopeLabel + "和关键词统计"));
+    stats.append(statsHeading, counts);
+    const list = node("section", "example-results");
+    list.setAttribute("aria-label", "筛选与明细");
+
+    const scopes = [...new Set(config.records.map((record) => record[config.scopeKey]))].sort((a, b) => a.localeCompare(b, "zh-CN"));
+    const options = (values, all) => [
+      {value: "", label: all},
+      ...values.map((value) => ({value, label: value}))
+    ];
+    const filter = createFilterBar({
+      fields: [
+        {name: "scope", type: "select", label: config.scopeLabel, options: options(scopes, "全部" + config.scopeLabel), width: "148px"},
+        {name: "state", type: "select", label: "状态", options: options(config.states, "全部状态"), width: "134px"},
+        {name: "query", type: "search", label: config.searchLabel, placeholder: config.searchPrompt, width: "216px"}
+      ],
+      onSubmit: (values) => {
+        filters = values;
+        page = 1;
+        render();
+      }
+    });
+    const table = createTable({
+      label: config.title, columns: config.columns, striped: true, onDetail: openRecord,
+      emptyText: "未找到符合条件的记录"
+    });
+    const pager = createPagination({
+      pageSizes: [5, 10, 20], allowJump: true,
+      onChange: (next) => {
+        page = next.page;
+        pageSize = next.pageSize;
+        render();
+      }
+    });
+    list.append(filter.element, table.element, pager.element);
+    panel.append(stats, list);
+
+    function render() {
+      const query = filters.query.trim().toLocaleLowerCase("zh-CN");
+      const scoped = config.records.filter((record) =>
+        (!filters.scope || record[config.scopeKey] === filters.scope) &&
+        (!query || config.search(record).some((value) => value.toLocaleLowerCase("zh-CN").includes(query)))
+      );
+      const stateCounts = new Map(config.states.map((state) => [state, 0]));
+      for (const record of scoped) {
+        const state = config.state(record);
+        stateCounts.set(state, stateCounts.get(state) + 1);
+      }
+      counts.replaceChildren(countItem("范围内记录", scoped.length),
+        ...config.states.map((state) => countItem(state, stateCounts.get(state))));
+      const matching = filters.state ? scoped.filter((row) => config.state(row) === filters.state) : scoped;
+      page = Math.min(page, Math.max(1, Math.ceil(matching.length / pageSize)));
+      const offset = (page - 1) * pageSize;
+      table.render(matching.slice(offset, offset + pageSize));
+      pager.render({page, pageSize, total: matching.length});
+    }
+
+    function rectificationForm(record) {
+      const form = node("form", "example-section example-rectification");
+      form.id = "rectification";
+      form.noValidate = true;
+      const noteLabel = node("label", "", "整改说明（必填）");
+      noteLabel.htmlFor = "rectification-note";
+      const note = node("textarea", "bf-control");
+      note.id = "rectification-note";
+      note.rows = 2;
+      note.required = true;
+      note.maxLength = 240;
+      note.placeholder = "填写已采取的整改措施";
+      const error = node("p", "example-validation", "请输入整改说明。");
+      error.id = "rectification-validation";
+      error.hidden = true;
+      error.setAttribute("role", "alert");
+      note.setAttribute("aria-describedby", error.id);
+      note.addEventListener("input", () => {
+        if (!note.value.trim()) return;
+        error.hidden = true;
+        note.removeAttribute("aria-invalid");
+      });
+      form.append(noteLabel, note, error);
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (issueState(record) !== "待整改") return;
+        const description = note.value.trim();
+        if (!description) {
+          note.setAttribute("aria-invalid", "true");
+          error.hidden = false;
+          note.focus();
+          return;
+        }
+        const latest = Date.parse(record.history.at(-1).at);
+        const actionTime = Math.max(nextDemoAction, latest + 60000);
+        nextDemoAction = actionTime + 60000;
+        record.history.push({
+          action: "提交整改", state: "待复核", at: new Date(actionTime).toISOString(),
+          actor: record.department + "联络员", note: description
+        });
+        render();
+        modal.close();
+        showFeedback(record.id + " 整改已提交");
+      });
+      return form;
+    }
+
+    function openRecord(record) {
+      const close = createButton({label: "关闭", variant: "secondary", onClick: modal.close});
+      const actions = [close];
+      let content;
+      if (key === "quality") {
+        content = document.createDocumentFragment();
+        content.append(historySection(record));
+        const editable = issueState(record) === "待整改";
+        const submit = createButton({label: "提交整改", type: "submit", disabled: !editable});
+        actions.unshift(submit);
+        if (editable) {
+          const form = rectificationForm(record);
+          submit.setAttribute("form", form.id);
+          content.append(form);
+        }
+      }
+      modal.open({
+        title: key === "quality" ? "质控问题详情" : "维修工单详情",
+        fields: config.details(record), content, actions,
+        returnFocus: () => [...table.element.querySelectorAll("[data-row-key]")]
+          .find((item) => item.dataset.rowKey === record.id)?.querySelector("button")
+          ?? filter.element.querySelector('button[type="submit"]')
+      });
+    }
+
+    render();
+  }
+
+  shell.openPage("quality");
+})();
+
+</script>
+</body>
+</html>

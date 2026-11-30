@@ -3,13 +3,6 @@ body {
   background: var(--bf-background-color-2);
 }
 
-.example-title {
-  margin: 0 0 var(--bf-margin-4);
-  font-size: var(--bf-t4);
-  line-height: var(--bf-line-4);
-  font-weight: var(--bf-font-bold);
-}
-
 .example-stats,
 .example-results {
   background: var(--bf-gray-1);

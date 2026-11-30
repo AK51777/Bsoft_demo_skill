@@ -96,12 +96,19 @@
 
   const shell = createShell({
     systemName: "院内业务工作台",
-    context: "合成演示数据 · " + syntheticDay,
     items: [
       {key: "quality", label: scenarios.quality.title, icon: "▤"},
       {key: "equipment", label: scenarios.equipment.title, icon: "▧"}
     ],
-    onNavigate: mount
+    workspaceTabs: {
+      renderPage: mount,
+      onChange(key) {
+        const config = scenarios[key];
+        shell.update({operator: config?.operator, breadcrumbs: config ? [config.module, config.title] : []});
+        document.title = config ? config.title + " · 院内业务工作台" : "院内业务工作台";
+        showFeedback();
+      }
+    }
   });
   const modal = createDetailDialog();
   document.getElementById("app").append(shell.element, modal.element);
@@ -141,16 +148,11 @@
     return group;
   }
 
-  function mount(key) {
+  function mount(key, panel) {
     const config = scenarios[key];
     let filters = {scope: "", state: "", query: ""};
     let page = 1;
     let pageSize = 5;
-    shell.update({current: key, operator: config.operator, breadcrumbs: [config.module, config.title]});
-    document.title = config.title + " · 院内业务工作台";
-    showFeedback();
-
-    const title = node("h1", "example-title", config.title);
     const stats = node("section", "example-stats");
     const statsHeading = node("div", "example-stats-heading");
     const counts = node("dl", "example-counts");
@@ -190,7 +192,7 @@
       }
     });
     list.append(filter.element, table.element, pager.element);
-    shell.content.replaceChildren(title, stats, list);
+    panel.append(stats, list);
 
     function render() {
       const query = filters.query.trim().toLocaleLowerCase("zh-CN");
@@ -287,5 +289,5 @@
     render();
   }
 
-  mount("quality");
+  shell.openPage("quality");
 })();

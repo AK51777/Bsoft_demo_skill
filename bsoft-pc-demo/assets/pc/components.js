@@ -3,6 +3,7 @@
 
   let dialogCount = 0;
   let filterCount = 0;
+  let shellCount = 0;
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -27,7 +28,8 @@
 
   function createShell({
     systemName, layout = "side", items = [], current, breadcrumbs = [],
-    context, operator, onNavigate, footer
+    context, operator, onNavigate, footer, workspaceTabs,
+    collapsible = layout === "side" && items.length > 0
   } = {}) {
     const root = element("div", "bf-shell bf-shell--" + layout);
     const name = element("div", "bf-system-name", systemName);
@@ -37,21 +39,31 @@
     const operatorNode = element("span", "bf-shell-operator");
     const menu = element("nav", "bf-nav");
     menu.setAttribute("aria-label", "业务导航");
+    const shellId = ++shellCount;
+    const canCollapse = layout === "side" && collapsible;
+    const navigate = workspaceTabs ? (key) => tabs.open(key) : onNavigate;
 
     const links = items.map((item) => {
-      const tag = item.href ? "a" : onNavigate ? "button" : "span";
+      const tag = item.href ? "a" : navigate ? "button" : "span";
       const link = element(tag, "bf-nav-item");
       if (tag === "a") link.href = item.href;
       if (tag === "button") {
         link.type = "button";
-        link.addEventListener("click", () => onNavigate(item.key));
+        link.addEventListener("click", () => navigate(item.key));
       }
-      if (item.icon) {
-        const icon = element("span", "bf-nav-icon", item.icon);
+      if (item.icon || canCollapse) {
+        const icon = element("span", "bf-nav-icon", item.icon || "▤");
+        if (!item.icon) icon.classList.add("bf-nav-icon--fallback");
         icon.setAttribute("aria-hidden", "true");
         link.append(icon);
       }
-      link.append(item.label);
+      const label = element("span", "bf-nav-label", item.label);
+      link.append(label);
+      if (canCollapse) {
+        const hint = element("span", "bf-nav-hint", item.label);
+        hint.setAttribute("aria-hidden", "true");
+        link.append(hint);
+      }
       menu.append(link);
       return [item.key, link];
     });
@@ -60,11 +72,26 @@
       const sidebar = element("aside", "bf-sidebar");
       sidebar.append(name, menu);
       root.append(sidebar);
+      if (canCollapse) {
+        sidebar.id = "bf-sidebar-" + shellId;
+        const toggle = createButton({label: "收起菜单", variant: "icon", icon: "☰"});
+        toggle.classList.add("bf-sidebar-toggle");
+        toggle.setAttribute("aria-controls", sidebar.id);
+        function setCollapsed(collapsed) {
+          const label = collapsed ? "展开菜单" : "收起菜单";
+          root.classList.toggle("bf-shell--collapsed", collapsed);
+          toggle.setAttribute("aria-expanded", String(!collapsed));
+          toggle.setAttribute("aria-label", label);
+          toggle.title = label;
+        }
+        toggle.addEventListener("click", () => setCollapsed(toggle.getAttribute("aria-expanded") === "true"));
+        setCollapsed(false);
+        header.append(toggle);
+      }
     } else {
       header.append(name, menu);
     }
     menu.hidden = !links.length;
-    header.append(contextNode, operatorNode);
 
     const workspace = element("main", "bf-workspace");
     const trail = element("nav", "bf-breadcrumb");
@@ -72,6 +99,15 @@
     const trailList = element("ol");
     trail.append(trailList);
     const content = element("div", "bf-shell-content");
+    const tabs = workspaceTabs && createWorkspaceTabs({
+      ...workspaceTabs, shellId, items, content,
+      onChange(key) {
+        update({current: key});
+        workspaceTabs.onChange?.(key);
+      },
+      returnToMenu: (key) => links.find(([itemKey]) => itemKey === key)?.[1].focus()
+    });
+    header.append(tabs ? tabs.element : contextNode, operatorNode);
     workspace.append(trail, content);
     column.append(header, workspace);
     if (footer != null) {
@@ -104,11 +140,113 @@
         return item;
       }));
       trail.hidden = !breadcrumbs.length;
-      operatorNode.textContent = operator ?? "";
+      operatorNode.replaceChildren();
+      appendValue(operatorNode, operator);
     }
 
     update();
-    return {element: root, content, update};
+    return {element: root, content, update, ...(tabs && {openPage: tabs.open})};
+  }
+
+  function createWorkspaceTabs({shellId, items, content, renderPage, onChange, returnToMenu}) {
+    const strip = element("div", "bf-workspace-tabs");
+    strip.setAttribute("role", "tablist");
+    strip.setAttribute("aria-label", "工作页签");
+    strip.hidden = true;
+    const empty = element("p", "bf-workspace-empty", "请从业务菜单打开页面。");
+    content.append(empty);
+    const pages = new Map();
+    let activeKey;
+    let nextId = 0;
+
+    function showTab(tab) {
+      const bounds = tab.parentElement.getBoundingClientRect();
+      const viewport = strip.getBoundingClientRect();
+      if (bounds.left < viewport.left) strip.scrollLeft += bounds.left - viewport.left;
+      if (bounds.right > viewport.right) strip.scrollLeft += bounds.right - viewport.right;
+    }
+
+    function activate(key) {
+      if (activeKey !== key) {
+        activeKey = key;
+        for (const [pageKey, {tab, panel}] of pages) {
+          const selected = pageKey === key;
+          tab.setAttribute("aria-selected", String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          panel.hidden = !selected;
+        }
+        onChange(key);
+      }
+      const active = pages.get(key);
+      if (active) showTab(active.tab);
+    }
+
+    function close(key) {
+      const keys = [...pages.keys()];
+      const index = keys.indexOf(key);
+      const {tab, panel} = pages.get(key);
+      const restoreFocus = tab.parentElement.contains(document.activeElement);
+      panel.remove();
+      tab.parentElement.remove();
+      pages.delete(key);
+      empty.hidden = pages.size > 0;
+      strip.hidden = !pages.size;
+      if (activeKey === key) activate(keys[index + 1] ?? keys[index - 1]);
+      else activate(activeKey);
+      if (restoreFocus) {
+        const active = pages.get(activeKey);
+        if (active) active.tab.focus({preventScroll: true});
+        else returnToMenu(key);
+      }
+    }
+
+    function open(key) {
+      const item = items.find((entry) => entry.key === key && !entry.href);
+      if (!item) return;
+      if (!pages.has(key)) {
+        const panel = element("section", "bf-workspace-panel");
+        const tab = element("button", "bf-workspace-tab", item.label);
+        const id = "bf-workspace-" + shellId + "-" + (++nextId);
+        tab.id = id + "-tab";
+        tab.type = "button";
+        tab.setAttribute("role", "tab");
+        tab.setAttribute("aria-controls", id);
+        tab.addEventListener("click", () => activate(key));
+        panel.id = id;
+        panel.setAttribute("role", "tabpanel");
+        panel.setAttribute("aria-labelledby", tab.id);
+        const closeButton = createButton({
+          label: "关闭" + item.label + "页签", variant: "icon", icon: "×", onClick: () => close(key)
+        });
+        closeButton.classList.add("bf-workspace-tab-close");
+        const group = element("div", "bf-workspace-tab-group");
+        group.setAttribute("role", "presentation");
+        group.append(tab, closeButton);
+        renderPage(key, panel);
+        content.append(panel);
+        strip.append(group);
+        pages.set(key, {tab, panel});
+        empty.hidden = true;
+        strip.hidden = false;
+      }
+      activate(key);
+    }
+
+    strip.addEventListener("keydown", (event) => {
+      const keys = [...pages.keys()];
+      const index = keys.indexOf(activeKey);
+      if (event.target !== pages.get(activeKey)?.tab) return;
+      const targets = {
+        ArrowLeft: keys.at(index - 1), ArrowRight: keys[(index + 1) % keys.length],
+        Home: keys[0], End: keys.at(-1)
+      };
+      if (!(event.key in targets)) return;
+      event.preventDefault();
+      const key = targets[event.key];
+      activate(key);
+      pages.get(key).tab.focus({preventScroll: true});
+    });
+    return {element: strip, open};
   }
 
   function setButtonState(button, options = {}) {

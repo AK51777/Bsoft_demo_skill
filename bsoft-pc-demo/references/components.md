@@ -1,10 +1,10 @@
 # 首批 PC 组件
 
-直接在浏览器打开[双场景用例](../assets/examples/preview.html)。左侧菜单切换「质控问题台账」和「设备维修工单」。两种页面共用下列组件，字段、状态和筛选逻辑由各业务传入。
+直接在浏览器打开[单文件双场景用例](../assets/examples/standalone.html)。左侧菜单可打开「质控问题台账」和「设备维修工单」。两种页面共用下列组件，字段、状态和筛选逻辑由各业务传入。
 
 ## 引用方式
 
-将 [`assets/pc/`](../assets/pc/) 的 `components.css`、`components.js` 和本次采用的主题文件复制到原型的 `pc/`。示例使用通用主题 `demo-tokens.css`。合作项目可提供自己的主题，沿用组件所需的变量名。采用公司规范时使用本地的 `tokens.css`，在 `references/pc/index.md` 查相应规则和图例。本地双击 HTML 即可打开。
+开发时将 [`assets/pc/`](../assets/pc/) 的 `components.css`、`components.js` 和本次采用的主题文件复制到原型的 `pc/`。示例使用通用主题 `demo-tokens.css`。合作项目可提供自己的主题，沿用组件所需的变量名。采用公司规范时使用本地的 `tokens.css`，从可用的公司规则和图例中取布局和控件依据。
 
 ```html
 <link rel="stylesheet" href="pc/demo-tokens.css">
@@ -16,24 +16,43 @@
 
 下面的调用可放入 `app.js`，共用入口 `const app = document.getElementById("app")`、`const pc = window.BsoftPC`。表格字段或弹窗值可传文本、数字和 DOM 节点。组件使用文本节点写入普通数据。业务样式可重用 [主题变量](../assets/pc/demo-tokens.css)。计算、筛选和数据变更由调用方提供。
 
+## 生成单文件 HTML
+
+用 [`scripts/pack_html.py`](../scripts/pack_html.py) 将开发入口的本地样式、普通脚本和引用的媒体打包到交付文件。脚本使用 Python 标准库。如下从 skill 目录生成示例成品，项目可传入自己的开发入口和交付文件路径。
+
+```sh
+python scripts/pack_html.py assets/examples/preview.html assets/examples/standalone.html
+```
+
+按依赖顺序用 `defer` 从开发入口引用各本地脚本。样式表及其中常规的 `url(...)` 资源、HTML 中的图片等静态资源会被内嵌。演示数据用普通脚本或内联 JSON 装载。已有模块、CSS 导入或动态资源读取的项目先合并或调整引用。构建后用移到空目录的成品离线实测。
+
+## 工作台外框规则
+
+- 带侧栏的工作台首开默认展开。顶栏保留收展入口。窄栏默认为 60px，以可点击的菜单图标和悬停、键盘聚焦名称提示提供入口。收展时主区随之伸缩，保留当前页及其状态。
+- 有业务导航的工作台使用顶栏左侧的工作页签。菜单打开业务页，点击已打开的同一项时激活已有页签。多个业务页可以并存，切换保留各页已应用的筛选及页码。关闭当前页后优先选右邻，然后选左邻。关闭最后一页后显示空工作区，允许从菜单重开。超出可用宽度时给出横向滚动或「更多」入口。
+- 页签使用业务页名。顶栏省略重复的静态模块名，正文省略与页签重复的大标题。面包屑可用于显示层级，右侧可放场景需要的角色信息或切换控件。
+- 业务界面默认省略「演示模式」及附带的刷新说明，复位方法随交付说明提供。独立单页可以采用简洁布局。带工作台外框的单入口页面也支持打开、关闭和重开；可打开的业务入口由场景范围决定。
+
 ## 页面外框
 
 ```js
 const shell = pc.createShell({
   systemName: "设备管理",
-  items: [{key: "repair", label: "维修工单", href: "#repair"}],
-  current: "repair",
-  breadcrumbs: ["设备管理", "维修工单"],
-  operator: "设备科调度员"
+  items: [{key: "repair", label: "维修工单", icon: "▤"}],
+  operator: "设备科调度员",
+  workspaceTabs: {
+    renderPage(key, panel) {
+      renderBusinessView(key, panel);
+    }
+  }
 });
-const heading = document.createElement("h1");
-heading.id = "repair";
-heading.textContent = "维修工单";
-shell.content.append(heading);
 app.append(shell.element);
+shell.openPage("repair");
 ```
 
-`layout` 为 `side`（固定侧栏、伸缩主区）或 `top`（顶部导航、居中固定主区）。菜单支持 `key/label/href/icon`。用 `onNavigate(key)` 时，省略 `href` 即可处理本地视图切换。面包屑项为字符串或 `{label, href}`，可传顶栏 `context`、操作人 `operator`、底部 `footer`。调用 `update({current, breadcrumbs, operator})` 同步选中项、层级及操作人。
+`layout` 为 `side`（侧栏、伸缩主区）或 `top`（顶部导航、居中固定主区）。侧栏有菜单时默认可折叠。菜单支持 `key/label/href/icon`。工作台通过 `workspaceTabs.renderPage(key, panel)` 将当前业务视图挂入提供的面板，每次打开一份，切换时保留该面板。通过 `shell.openPage(key)` 指定首开入口。在 `workspaceTabs.onChange(key)` 中可更新可选面包屑和操作人，关闭最后一页时收到 `undefined`。操作人 `operator` 支持文本和 DOM 控件。
+
+简洁布局可向 `shell.content` 挂入内容。菜单用 `href` 导航，或用 `onNavigate(key)` 切换本地视图。面包屑项为字符串或 `{label, href}`。可传顶栏 `context`、操作人 `operator`、底部 `footer`，调用 `update({current, breadcrumbs, operator})` 同步选中项、层级及操作人。
 
 ## 筛选栏
 

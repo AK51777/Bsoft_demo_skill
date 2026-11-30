@@ -1,6 +1,7 @@
 /* 页面外框。带 --bf-shell- 前缀的是实现默认值。 */
 .bf-shell {
   --bf-shell-sidebar: 200px;
+  --bf-shell-sidebar-collapsed: 60px;
   --bf-shell-topbar: 56px;
   --bf-shell-min-width: 1120px;
   --bf-shell-top-workspace: 1200px;
@@ -24,11 +25,16 @@
   grid-template-columns: var(--bf-shell-sidebar) minmax(0, 1fr);
 }
 
+.bf-shell--side.bf-shell--collapsed {
+  grid-template-columns: var(--bf-shell-sidebar-collapsed) minmax(0, 1fr);
+}
+
 .bf-shell--top {
   min-inline-size: calc(var(--bf-shell-top-workspace) + 2 * var(--bf-padding-5));
 }
 
 .bf-sidebar {
+  z-index: 1;
   background: var(--bf-theme-11);
   color: var(--bf-gray-1);
 }
@@ -69,6 +75,15 @@
   border-block-end: 1px solid rgb(255 255 255 / 12%);
 }
 
+.bf-shell--collapsed .bf-system-name {
+  visibility: hidden;
+}
+
+.bf-topbar .bf-sidebar-toggle {
+  flex: none;
+  color: var(--bf-theme-7);
+}
+
 .bf-shell-context {
   color: var(--bf-gray-9);
   font-size: var(--bf-t1);
@@ -105,6 +120,7 @@
 
 .bf-nav[hidden],
 .bf-breadcrumb[hidden],
+.bf-workspace-tabs[hidden],
 .bf-dialog-footer[hidden] { display: none; }
 
 .bf-nav-item {
@@ -129,6 +145,41 @@ a.bf-nav-item {
 .bf-nav-icon {
   width: var(--bf-size-5);
   text-align: center;
+}
+
+.bf-nav-icon--fallback,
+.bf-nav-hint {
+  display: none;
+}
+
+.bf-shell--collapsed .bf-nav-item {
+  position: relative;
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.bf-shell--collapsed .bf-nav-icon--fallback {
+  display: block;
+}
+
+.bf-shell--collapsed .bf-nav-label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.bf-shell--collapsed .bf-nav-item:is(:hover, :focus-visible) .bf-nav-hint {
+  display: block;
+  position: absolute;
+  inset-inline-start: calc(100% + 4px);
+  padding: var(--bf-padding-1) var(--bf-padding-2);
+  border-radius: var(--bf-radius-sm);
+  background: var(--bf-theme-11);
+  color: var(--bf-gray-1);
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .bf-sidebar .bf-nav-item:hover {
@@ -158,6 +209,74 @@ a.bf-nav-item {
   background: var(--bf-gray-1);
   color: var(--bf-theme-7);
   font-weight: var(--bf-font-bold);
+}
+
+.bf-workspace-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--bf-padding-1);
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow-x: auto;
+  padding: 3px;
+}
+
+.bf-workspace-tab-group {
+  display: flex;
+  align-items: center;
+  flex: none;
+  min-block-size: 36px;
+  padding-inline-end: var(--bf-padding-1);
+  background: var(--bf-gray-2);
+  border: var(--bf-border-2);
+  border-radius: var(--bf-radius-sm);
+}
+
+.bf-workspace-tab-group:has([aria-selected="true"]) {
+  color: var(--bf-theme-7);
+  background: var(--bf-theme-1);
+  border-color: var(--bf-theme-7);
+}
+
+.bf-workspace-tab {
+  align-self: stretch;
+  max-inline-size: 260px;
+  overflow: hidden;
+  padding-inline: var(--bf-padding-3);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.bf-workspace-tab[aria-selected="true"] {
+  font-weight: var(--bf-font-bold);
+}
+
+.bf-workspace-tab:hover {
+  color: var(--bf-theme-7);
+}
+
+.bf-workspace-tab:focus-visible {
+  outline: 2px solid var(--bf-theme-7);
+  outline-offset: -2px;
+}
+
+.bf-workspace-tab-group .bf-workspace-tab-close {
+  width: 24px;
+  height: 24px;
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  padding: 0;
+}
+
+.bf-workspace-empty {
+  margin: 0;
+  padding: var(--bf-padding-5);
+  color: var(--bf-gray-9);
 }
 
 .bf-workspace {
