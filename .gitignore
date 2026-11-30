@@ -21,6 +21,7 @@
 !/bsoft-pc-demo/assets/pc/components.css
 !/bsoft-pc-demo/assets/pc/components.js
 !/bsoft-pc-demo/assets/pc/demo-tokens.css
+!/bsoft-pc-demo/assets/pc/tokens.css
 
 /bsoft-pc-demo/assets/examples/*
 !/bsoft-pc-demo/assets/examples/preview.html
@@ -33,8 +34,7 @@
 !/bsoft-pc-demo/references/workflow.md
 !/bsoft-pc-demo/references/page-spec.md
 
-# 公司规范、图例、专用主题和本地公司版入口。
+# 公司规范、图例和本地公司版入口。
 *.[Pp][Dd][Ff]
 /bsoft-pc-demo/references/pc/
-/bsoft-pc-demo/assets/pc/tokens.css
 /bsoft-pc-demo/assets/examples/index.html
