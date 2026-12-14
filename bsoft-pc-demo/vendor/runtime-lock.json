@@ -1,0 +1,20 @@
+{
+  "skillVersion": "2026.12.11.1",
+  "platform": "windows-x64",
+  "openspec": {
+    "version": "2.3.0",
+    "program": "openspec/2.3.0/windows-x64/openspec.exe",
+    "download": "https://github.com/Fission-AI/OpenSpec/releases/download/v2.3.0/openspec-windows-x64.zip",
+    "archiveSha256": "82d1488b41f59c0dbbe512e1bd0ace92d35907a15275e8d9544f1d39db9c5f87",
+    "programSha256": "998738547190fb2fc786a8d5db67a5e34108ddb947d35b078458859fb56404eb",
+    "license": "openspec/2.3.0/LICENSE"
+  },
+  "python": {
+    "version": "3.14.11",
+    "program": "python/windows-x64/python.exe",
+    "download": "https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-amd64.zip",
+    "archiveSha256": "52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964",
+    "files": "python-windows-x64.sha256.json",
+    "license": "python/windows-x64/LICENSE.txt"
+  }
+}

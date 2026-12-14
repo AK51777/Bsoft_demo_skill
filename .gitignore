@@ -2,6 +2,9 @@
 /*
 !/.gitignore
 !/README.md
+!/tools/
+/tools/*
+!/tools/package_bsoft_pc_demo.py
 !/bsoft-pc-demo/
 
 /bsoft-pc-demo/*
@@ -10,9 +13,15 @@
 !/bsoft-pc-demo/assets/
 !/bsoft-pc-demo/references/
 !/bsoft-pc-demo/scripts/
+!/bsoft-pc-demo/vendor/
+
+/bsoft-pc-demo/vendor/*
+!/bsoft-pc-demo/vendor/runtime-lock.json
+!/bsoft-pc-demo/vendor/python-windows-x64.sha256.json
 
 /bsoft-pc-demo/scripts/*
 !/bsoft-pc-demo/scripts/pack_html.py
+!/bsoft-pc-demo/scripts/openspec_runner.py
 
 /bsoft-pc-demo/agents/*
 !/bsoft-pc-demo/agents/openai.yaml
@@ -20,6 +29,10 @@
 /bsoft-pc-demo/assets/*
 !/bsoft-pc-demo/assets/pc/
 !/bsoft-pc-demo/assets/examples/
+!/bsoft-pc-demo/assets/openspec/
+
+/bsoft-pc-demo/assets/openspec/*
+!/bsoft-pc-demo/assets/openspec/config.yaml
 
 /bsoft-pc-demo/assets/pc/*
 !/bsoft-pc-demo/assets/pc/components.css

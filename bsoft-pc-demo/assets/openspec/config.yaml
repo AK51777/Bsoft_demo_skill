@@ -1,0 +1,19 @@
+schema: spec-driven
+context: |
+  使用简体中文，保留 OpenSpec 结构标题和 SHALL/MUST 等规范关键字。
+  顾问以 bsoft-pc-demo 为唯一业务入口。完整业务约定在目标项目 docs/PRODUCT_SPEC.md 中。
+  公司版使用 PC V2.3.0 主题和 Bsoft 组件；交付单文件 HTML，以浏览器离线实测作为验收依据。
+rules:
+  proposal:
+    - 引用本次变更编号和页面规格版本，说明业务范围和演示目的。
+  specs:
+    - 给出可观察的行为及验收场景，用固定编号和样例口径关联页面规格。
+  tasks:
+    - 实施和测试各项任务应注明完成证据，并覆盖离线交付。
+operations:
+  apply:
+    guidance:
+      - 按当前已确认的页面规格实施，使用随 Bsoft 安装的资源和工具。
+  archive:
+    guidance:
+      - 核对确认版、任务、离线实测、成品摘要及本次交付快照。

@@ -1,11 +1,31 @@
 # 规格确认与制作验收
 
+## 内置工具及项目定位
+
+以实际打开的 `bsoft-pc-demo/SKILL.md` 所在目录为技能根。用包内 `vendor/python/windows-x64/python.exe` 执行 `scripts/openspec_runner.py` 和 `scripts/pack_html.py`。明确目标项目后，从技能根定位程序，从目标项目读取和写入规格、源文件及归档。已有项目先查活动变更，优先使用页面规格记录的编号。尚无目标目录时，可以先在对话中提供完整规格。
+
+下面以 PowerShell 为例。`$skill` 和 `$demo` 分别是技能根和实际 Demo 项目的绝对路径，`$change` 是本次变更编号。参数分开传递，以支持中文及空格路径。
+
+```powershell
+$python = Join-Path $skill 'vendor/python/windows-x64/python.exe'
+$runner = Join-Path $skill 'scripts/openspec_runner.py'
+& $python -B $runner info
+& $python -B $runner --project $demo init
+& $python -B $runner --project $demo list
+& $python -B $runner --project $demo create-instructions
+& $python -B $runner --project $demo start $change
+& $python -B $runner --project $demo instructions $change proposal
+```
+
+根据 `status` 和各项 `instructions` 返回的依赖、输出路径与模板，依次编制规划材料。`start` 可续接同一编号。`validate` 可检查变更结构，`list --specs` 可查当前项目的现行规范。已有项目配置中如有生命周期动作，先看返回的指引和所需授权再处理。
+
 ## 第一轮编制规格
 
 - 从现有资料提取使用角色、入口、必演动作及预期结果。优先沿用已明确的业务口径和字段。截图默认用于参考业务内容、字段和布局，控件外观按已选设计规范确定。材料之间有冲突时按用户给出的优先级处理，无法定夺且会改变结果的内容列为待决项。
 - 出稿前检查本次提供的设计资料、可访问的项目资源，以及 skill 内 `references/pc/index.md` 和 `assets/pc/tokens.css`。默认采用公司 PC V2.3.0，引用可用的公司规则与适配主题。已找到的资源直接写明路径。缺少影响制作的资料时，说明缺件及需要用户作出的选择。明确采用通用主题时使用 `assets/pc/demo-tokens.css`，选择其他主题时记录其规则与来源。
 - 集中补问会改变页面范围、业务口径、操作结果或交付方式的问题，同一任务最多两轮。可逆的选择写明拟采用值，例如列顺序、默认每页条数。达到两轮后出完整规格，保留需要用户明确决定的事项。
 - 依[模板](page-spec.md)整理完整的待确认版本。出稿前沿每条必演路径核对页面入口、字段和操作规则，确认能用规格中的初始数据推得验收结果。根据页面范围采用[工作台外框规则](components.md#工作台外框规则)。业务界面默认省略「演示模式」和刷新复位说明，复位方法随交付说明提供。在指定的 Demo 项目目录可保存为 `docs/PRODUCT_SPEC.md`，并将版本和文档入口交给用户审阅。尚无目标目录时在对话中提供完整规格。复杂场景引用同版本的配套文件。
+- 有目标项目时，将完整页面规格保存为 `docs/PRODUCT_SPEC.md`，在 OpenSpec 变更中引用本版规格和验收编号。先校验变更，再展示待确认规格、变更编号及验收条件。此时新变更的实施任务为待办。
 
 ## 版本确认
 
@@ -13,6 +33,14 @@
 - 收到修改时把变动合并进完整新版，标明版本、改动及受影响的验收项，等待该版确认。一并提出修改与确认时也按此处理。用户只确认旧版时，给出当前版编号和入口，等待当前版确认。
 - 主规格与配套文件以同一版本供用户审阅。制作前核对主规格及配套文件的入口、版本和可读性。影响制作的文件缺失或版本不一致时，定位具体文件并解决后再执行相关内容。补交当前规格已约定的资料且规则未变时，可随同一版本完成确认。
 - 当前规格获确认且影响制作的待决项已解决时，同一轮按规格启动制作。任务启动时，用户已提供完整的确认版并明确要求执行，可以直接采用。已有制作任务中发生影响范围、业务口径或交付方式的变化时，只提请确认受影响的决定，按已确认规格推进其余工作。
+- 在取得对应版本的确认及制作授权后，使用内置工具保存确认摘要。规格正文改动后，按新版流程取得确认。规划试跑可用 `--kind test` 标注试跑角色给出的确认。
+
+```powershell
+& $python -B $runner --project $demo approve $change --version v1
+& $python -B $runner --project $demo instructions $change apply
+```
+
+读取实施指引列出的材料、任务与当前状态。完成且核实一项任务后勾选该项。用户已提供完整确认版且明确要求执行时，也先关联实际项目和当前变更，再记录该版确认。
 
 ## 业务数据与验收口径
 
@@ -26,3 +54,31 @@
 1. 按规格中的顺序推进页面框架、演示数据及核心操作，复用适合当前场景的组件。开发可分文件，默认将 CSS、JavaScript、演示数据和必要媒体[打包到一个 HTML](components.md#生成单文件-html)。成品通过 `file://` 打开，运行资源全部内置。采用用户明确确认的其他运行方式时，按其约定验证交付入口。
 2. 默认只把交付的 HTML 复制到新建空目录，可改名以检查路径依赖。用浏览器在离线环境下实际打开该副本，检查控制台、样式、初始数据、目标视口和约定操作。确认页面加载和业务操作没有外部资源请求。工作台按适用范围逐项检查侧栏收展、页签切换、去重、状态保留、关闭和重开。状态变更检查同一编号的前后状态、列表总数、计数和处理记录。需要导出时打开实际文件，核对格式、筛选条件和内容。
 3. 修复可处理的问题并复测，以必选项全部通过为完成条件。提交单文件成品、演示顺序、复位方法、验收结果和约定证据。无法执行或未通过的验收项标明状态及具体原因。
+
+## 交付记录与归档
+
+成品保存为目标项目的 `index.html`，开发入口、分离的源码和本地样例一起留在项目中。生成时复用包内打包脚本，`$entry` 为目标项目内的开发入口。
+
+```powershell
+& $python -B (Join-Path $skill 'scripts/pack_html.py') $entry (Join-Path $demo 'index.html')
+```
+
+把验收记录写入 `docs/ACCEPTANCE.md`。依规格编号记录步骤、期望值、实际结果、证据和结论，加上演示顺序和复位方法。将截图和浏览器实测数据放入 `docs/evidence/`。以下四项各保留独立一行，将示例值换成本次结果。
+
+```text
+变更编号：equipment-work-order-demo
+规格版本：v1
+必选验收：通过
+成品 SHA-256：本次 index.html 的实际 SHA-256
+```
+
+按用户约定完成交付时，确认任务均已完成并核对必选项的实际结果。读取归档指引，再使用内置工具严格校验及归档。
+
+```powershell
+& $python -B $runner --project $demo instructions $change archive
+& $python -B $runner --project $demo validate $change
+& $python -B $runner --project $demo archive $change
+& $python -B $runner --project $demo list --specs
+```
+
+归档后，提供成品、确认版规格、验收记录及归档位置。归档目录下的 `delivery/manifest.json` 用来核对本版规格、成品和证据的摘要。交付快照同时收录存在的 `docs/DATA_DICTIONARY.md`、`docs/ACCEPTANCE_CHECKLIST.md` 和 `PLAN.md`。
