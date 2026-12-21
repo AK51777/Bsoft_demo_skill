@@ -50,7 +50,9 @@ class LocalChecks(unittest.TestCase):
             content = (SKILL / "assets/pc" / name).read_bytes()
             (pc / name).write_bytes(content)
             tag = "style" if name.endswith(".css") else "script"
-            tags.append(f"<{tag}>" + content.decode("utf8") + f"</{tag}>")
+            # Match pack_html's universal-newline read before writing HTML on Windows.
+            markup = (pc / name).read_text(encoding="utf8")
+            tags.append(f"<{tag}>" + markup + f"</{tag}>")
         def probe(parts, expected):
             (self.folder / "index.html").write_text("".join(parts), encoding="utf8")
             status = self.call("review_visual.py", "--project", self.folder, success=expected)
