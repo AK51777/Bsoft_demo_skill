@@ -54,9 +54,16 @@ def check(theme):
         if proc.returncode or actual != spec["version"]:
             errors.append(f"OpenSpec 版本异常，预期 {spec['version']}，实际 {actual} {proc.stderr.strip()}")
 
-    for name in (theme_file, "components.css", "components.js"):
+    for name in (theme_file, "components.css", "components.js", "business-components.css", "business-components.js"):
         verify(ROOT / "assets/pc" / name, lock["pcAssetSha256LF"][name], normalize=True)
-    for name in ("SKILL.md", "assets/openspec/config.yaml", "scripts/pack_html.py",
+    for name in ("assets/examples/layout-gallery.html",
+                 "references/visual-design.md",
+                 "references/page-layouts.md",
+                 "references/business-visualization.md",
+                 "references/task-containers.md",
+                 "references/visual-review.md",
+                 "scripts/review_visual.py",
+                 "SKILL.md", "assets/openspec/config.yaml", "scripts/pack_html.py",
                  "scripts/openspec_runner.py", "scripts/review_spec.py", "references/workflow.md",
                  "references/requirement-analysis.md", "references/business-analysis.md",
                  "references/demo-scenarios.md", "references/page-spec.md",

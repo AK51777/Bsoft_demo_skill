@@ -11,7 +11,7 @@ ID = r"[RPA]\d{2,}"
 TICK = re.compile(r"(?m)^\s*[-*+]\s+\[[xX✓√]\]")
 
 
-def check(project, count):
+def check(project, count, visual=False):
     errors = []
     main = project / "docs/PRODUCT_SPEC.md"
     spec = main.read_text(encoding="utf-8-sig")
@@ -34,6 +34,15 @@ def check(project, count):
 
     requirements, cases = {}, []
     pages = re.findall(r"^#{2,6}\s+(P\d{2,})(?!\d)", spec, re.M)
+    if visual:
+        for section in re.split(r"(?m)(?=^#{2,6}\s+P\d{2,})", spec)[1:]:
+            page = re.match(r"^#{2,6}\s+(P\d+)", section)[1]
+            lines = re.findall(r"(?m)^视觉[：:](.*)$", section)
+            if len(lines) != 1 or not re.fullmatch(
+                r"L(?:0[1-9]|10)(?:\+L(?:0[1-9]|10))*" +
+                "".join("｜" + k + r"=[^｜\n]*[^\s｜]" for k in ("首屏","动作","表达","容器")), lines[0].strip()
+            ):
+                errors.append(f"{page} 请按视觉设计模板明确布局、首屏、动作、表达、容器")
     for path, body in files.items():
         if TICK.search(body):
             errors.append(f"{path.name} 规划阶段出现已勾选项")
@@ -89,11 +98,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", required=True, type=Path)
     parser.add_argument("--requirements", required=True, type=int)
+    parser.add_argument("--visual", action="store_true")
     args = parser.parse_args()
     try:
         if args.requirements < 1:
             raise ValueError("请输入原始需求数量")
-        result = check(args.project.resolve(), args.requirements)
+        result = check(args.project.resolve(), args.requirements, args.visual)
     except (OSError, ValueError) as exc:
         result = {"ok": False, "errors": [str(exc)]}
     print(json.dumps(result, ensure_ascii=False, indent=2))

@@ -31,7 +31,7 @@ $runner = Join-Path $skill 'scripts/openspec_runner.py'
 - 按[复核指南](spec-review.md)回查原文，手算样本，检查同一版本、引用和变更。`$count` 取自原始需求条数，不能从生成行数反推。无明确编号的请求按已提取的独立目标计数。展示版本、完整文件、代表路径和待决事项，等用户一次审阅。
 
 ```powershell
-& $python -B (Join-Path $skill 'scripts/review_spec.py') --project $demo --requirements $count
+& $python -B (Join-Path $skill 'scripts/review_spec.py') --project $demo --requirements $count --visual
 & $python -B $runner --project $demo validate $change
 ```
 
@@ -62,6 +62,8 @@ $runner = Join-Path $skill 'scripts/openspec_runner.py'
 1. 按规格中的顺序推进页面框架、演示数据及核心操作，复用适合当前场景的组件。开发可分文件，默认将 CSS、JavaScript、演示数据和必要媒体[打包到一个 HTML](components.md#生成单文件-html)。成品通过 `file://` 打开，运行资源全部内置。采用用户明确确认的其他运行方式时，按其约定验证交付入口。
 2. 默认只把交付的 HTML 复制到新建空目录，可改名以检查路径依赖。用浏览器在离线环境下实际打开该副本，检查控制台、样式、初始数据、目标视口和约定操作。确认页面加载和业务操作没有外部资源请求。工作台按适用范围逐项检查侧栏收展、页签切换、去重、状态保留、关闭和重开。状态变更检查同一编号的前后状态、列表总数、计数和处理记录。需要导出时打开实际文件，核对格式、筛选条件和内容。
 3. 修复可处理的问题并复测，以必选项全部通过为完成条件。提交单文件成品、演示顺序、复位方法、验收结果和约定证据。无法执行或未通过的验收项标明状态及具体原因。
+
+在制作后运行 `& $python -B (Join-Path $skill 'scripts/review_visual.py') --project $demo`，再按[视觉复核](visual-review.md)实测。仅源码检查通过时，浏览器与业务结论仍待执行。
 
 ## 交付记录与归档
 

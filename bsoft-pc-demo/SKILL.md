@@ -17,10 +17,13 @@ description: 将中文售前需求、招标条款或截图转成可确认的 PC 
 
 1. [理解需求](references/requirement-analysis.md)。保留原始条目和来源，逐个分解动词、范围和结果。区分用户明确、资料依据、演示假设和待确认。信息够用直接出稿，关键缺口集中询问，最多两轮。
 2. [分析业务](references/business-analysis.md)。用角色、触发、对象、依据、动作、结果、例外还原一笔业务。按实际复杂度选择查询、流程、分析或协同规则。避免按每条需求机械建一个菜单。
-3. [设计演示路径](references/demo-scenarios.md)。用固定样本串联页面，通过成功、失败与恢复推导数据和操作。只读查询保持精简。
-4. 按[规格模板](references/page-spec.md)写出 R 需求 → P 页面 → A 验收的完整版本，工作台和交付约束见[组件指南](references/components.md)。有目标目录时用内置工具初始化或续接**该 Demo 项目**，将主稿写入 `docs/PRODUCT_SPEC.md`。依工作流生成对应的 OpenSpec 规划材料，实施任务全部待办。尚无目标路径时在对话出稿。
-5. 按[出稿复核](references/spec-review.md)逐条反查、推演样本，并做结构检查和严格校验。提供当前版本、完整入口、关键演示路径、待决事项和验收条件。收到修改就合并为新版，等待该版确认。
+3. 按[视觉设计](references/visual-design.md)和[布局选择](references/page-layouts.md)逐页写视觉行。根据[业务关系](references/business-visualization.md)及[任务容器](references/task-containers.md)安排重点、操作、数据和返回。简单查询保持简洁。
+4. [设计演示路径](references/demo-scenarios.md)。用固定样本串联页面，通过成功、失败与恢复推导数据和操作。只读查询保持精简。
+5. 按[规格模板](references/page-spec.md)写出 R 需求 → P 页面 → A 验收的完整版本，工作台和交付约束见[组件指南](references/components.md)。有目标目录时用内置工具初始化或续接**该 Demo 项目**，将主稿写入 `docs/PRODUCT_SPEC.md`。依工作流生成对应的 OpenSpec 规划材料，实施任务全部待办。尚无目标路径时在对话出稿。
+6. 按[出稿复核](references/spec-review.md)逐条反查、推演样本，并做结构检查和严格校验。提供当前版本、完整入口、关键演示路径、待决事项和验收条件。收到修改就合并为新版，等待该版确认。
 
 ## 第二阶段 · 按确认版制作并实测
 
 按[工作流](references/workflow.md)核对完整确认版、记录确认并读取实施指引。按[组件指南](references/components.md)复用选定主题与组件，用内置工具打包可单独双击运行的 `index.html`。将副本放入空目录，离线实测全部必选项，按编号记录观察值和证据，据实更新任务。提交成品、演示顺序、复位方法和验收记录。按用户约定完成交付时再校验、归档。
+
+复用 BsoftPC 和 BsoftVisual，按[视觉复核](references/visual-review.md)实测三档视口。业务与视觉验收分别记录，未解决项不得标为通过。

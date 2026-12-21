@@ -13,6 +13,15 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 REPO = Path(__file__).resolve().parents[1]
 SKILL = REPO / "bsoft-pc-demo"
 FILES = (
+    "assets/pc/business-components.css",
+    "assets/pc/business-components.js",
+    "assets/examples/layout-gallery.html",
+    "references/visual-design.md",
+    "references/page-layouts.md",
+    "references/business-visualization.md",
+    "references/task-containers.md",
+    "references/visual-review.md",
+    "scripts/review_visual.py",
     "SKILL.md",
     "agents/openai.yaml",
     "scripts/openspec_runner.py",

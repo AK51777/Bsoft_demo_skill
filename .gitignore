@@ -114,3 +114,12 @@
 *.[Pp][Dd][Ff]
 /bsoft-pc-demo/references/pc/
 /bsoft-pc-demo/assets/examples/index.html
+!/bsoft-pc-demo/assets/pc/business-components.css
+!/bsoft-pc-demo/assets/pc/business-components.js
+!/bsoft-pc-demo/assets/examples/layout-gallery.html
+!/bsoft-pc-demo/references/visual-design.md
+!/bsoft-pc-demo/references/page-layouts.md
+!/bsoft-pc-demo/references/business-visualization.md
+!/bsoft-pc-demo/references/task-containers.md
+!/bsoft-pc-demo/references/visual-review.md
+!/bsoft-pc-demo/scripts/review_visual.py

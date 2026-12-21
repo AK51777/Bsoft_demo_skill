@@ -146,3 +146,11 @@ function openDetails(row) {
 - 质控台账 18 条，呼吸内科 6 条。提交 `QC-202611-018` 整改后进入「待复核」。状态由最后一条处理记录派生。列表总数受科室、关键词和状态三个查询条件影响。上方状态统计先按科室和关键词汇总，显示各状态的数量。
 - 维修工单 14 条，门诊楼 6 条，以工单号/设备、楼栋和工单状态查询，预计工时以分钟显示。此视图演示查看。
 - 用例以北京时间显示，整改第一次提交采用示例时钟 `2026-11-27 10:30`，后续至少间隔一分钟且晚于最新处理记录。状态留在本页内存，刷新恢复初始数据。
+
+## 复合组件
+
+在基础文件之后另加载 `pc/business-components.css` 和 `pc/business-components.js`。`BsoftVisual` 返回 HTML 字符串。metrics 接收多行 [名称, 值, 单位, 色义]，fields 接收 [名称, 值]，bars 接收 [名称, 值, 总数, 色义]，timeline 接收 [时刻, 事件, 说明, 色义] 和可选纵向布尔值，steps 接收名称数组和从零起的当前索引。色义可选 theme/success/warning/error。alert 和 tag 接收文字、色义。
+
+card(标题, 内容)、grid(左, 右) 及 task(挂载节点,{title,body,tools,actions,kind,dismiss}) 的内容插槽只传受信模板，用户值先转义。task 返回 dialog，kind 取 drawer、modal 或 full。dismiss 处理 Esc。invalid(控件,错误) 提示字段错误。见[可运行示例](../assets/examples/layout-gallery.html)。
+
+给 task 单独准备空节点（例如和主应用平级的 `<div id="task-host"></div>`），用 `document.getElementById("task-host")` 精确选取。首次打开会替换宿主的所有子节点，禁止复用侧栏、内容区或应用根节点。再次调用会更新已打开的同一对话框，未保存数据先妥善处理。打开、关闭、再次打开后都要确认菜单、页签与焦点仍正常。

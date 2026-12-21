@@ -41,3 +41,14 @@ $python = '.\bsoft-pc-demo\vendor\python\windows-x64\python.exe'
 ```
 
 `dist/` 中生成版本 ZIP、SHA-256 和逐文件清单。具有完整内部资料的维护者省略 `--public` 可生成内部分发包。更新版本时同步核对[锁定清单](bsoft-pc-demo/vendor/runtime-lock.json)、Python 文件清单、许可、主题与组件的 LF 摘要，以及 Git 白名单。程序和许可按原始字节保留。
+
+## 视觉与交互
+
+[十种布局示例](bsoft-pc-demo/assets/examples/layout-gallery.html) 请在克隆后本地打开。初稿按[视觉策略](bsoft-pc-demo/references/visual-design.md)逐页注明布局及业务重点。制作时先加载主题和基础组件，按需添加 BsoftVisual。保留业务样式源文件，统一放在 pc/ 标准资源以外。原有确认稿不要求重写。
+
+```powershell
+& $python -B './bsoft-pc-demo/scripts/review_spec.py' --project $demo --requirements $count --visual
+& $python -B './bsoft-pc-demo/scripts/review_visual.py' --project $demo
+```
+
+第一条命令在规划阶段使用，第二条在打包后检查。最后在浏览器执行 [V01–V18](bsoft-pc-demo/references/visual-review.md)，单独记录功能与视觉结果。

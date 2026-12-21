@@ -41,6 +41,26 @@ class LocalChecks(unittest.TestCase):
         self.assertEqual(proc.returncode == 0, success, proc.stdout + proc.stderr)
         return proc.stdout if success or proc.stdout else proc.stderr
 
+    def test_visual_guard(self):
+        pc = self.folder / "pc"
+        pc.mkdir()
+        tags = []
+        for name in ("tokens.css", "components.css", "business-components.css",
+                     "components.js", "business-components.js"):
+            content = (SKILL / "assets/pc" / name).read_bytes()
+            (pc / name).write_bytes(content)
+            tag = "style" if name.endswith(".css") else "script"
+            tags.append(f"<{tag}>" + content.decode("utf8") + f"</{tag}>")
+        def probe(parts, expected):
+            (self.folder / "index.html").write_text("".join(parts), encoding="utf8")
+            status = self.call("review_visual.py", "--project", self.folder, success=expected)
+            self.assertEqual(json.loads(status)["ok"], expected)
+        probe(tags + ["<style>p{color:var(--bf-theme-7)}</style>"], True)
+        probe(tags + ["<style>p{color:var(--bf-unknown)}</style>"], False)
+        probe(tags + ["<style>p{color:#abc}</style>"], False)
+        probe([tags[1], tags[0], *tags[2:]], False)
+        probe([tags[0], tags[2], tags[1], *tags[3:]], False)
+
     def test_theme(self):
         actual = json.loads(self.call("check_environment.py"))
         self.assertTrue(actual["ok"])
