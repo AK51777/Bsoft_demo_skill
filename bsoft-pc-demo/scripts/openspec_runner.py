@@ -143,6 +143,11 @@ def spec_fingerprint(project, name):
     return title[1], hashlib.sha256(contents).hexdigest()
 
 
+def companion_digests(project):
+    return {path.as_posix(): sha256(local(project, path))
+            for path in SPEC_COMPANIONS if local(project, path).is_file()}
+
+
 def approval(project, name):
     receipt = local(change_folder(project, name), "bsoft-approval.json")
     if not receipt.is_file():
@@ -151,6 +156,8 @@ def approval(project, name):
     version, digest = spec_fingerprint(project, name)
     if (recorded.get("change"), recorded.get("version"), recorded.get("specSha256")) != (name, version, digest):
         raise ValueError("页面规格已变更，请展示当前完整版本并确认。")
+    if "companionSha256" in recorded and recorded["companionSha256"] != companion_digests(project):
+        raise ValueError("已确认的规格附件发生变化，请核对数据字典、验收清单和实施计划后再确认。")
     return recorded
 
 
@@ -165,10 +172,12 @@ def approve(project, name, version, kind):
     receipt = local(change_folder(project, name), "bsoft-approval.json")
     if receipt.exists():
         previous = read_json(receipt)
-        if previous.get("specSha256") == digest and previous.get("kind") == kind:
+        if (previous.get("specSha256") == digest and previous.get("kind") == kind
+                and previous.get("companionSha256") == companion_digests(project)):
             return approval(project, name)
     data = {
         "change": name, "version": version, "specSha256": digest, "kind": kind,
+        "companionSha256": companion_digests(project),
         "confirmedAt": datetime.now(timezone.utc).isoformat(), "document": SPEC.as_posix(),
     }
     # Publish a complete receipt even if a write is interrupted.

@@ -16,12 +16,36 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def check(theme):
+def other_installs(workspace):
+    """Only read version metadata. Never execute another installation."""
+    seen = {ROOT}
+    results = []
+    for folder in (workspace, workspace / ".workbuddy/skills", workspace / ".agents/skills",
+                   workspace / "Bsoft_demo_skill"):
+        candidate = folder / "bsoft-pc-demo"
+        if not candidate.exists() and not candidate.is_symlink():
+            continue
+        try:
+            actual = candidate.resolve()
+            if actual in seen:
+                continue
+            seen.add(actual)
+            data = json.loads((actual / "vendor/runtime-lock.json").read_text(encoding="utf-8-sig"))
+            version = data.get("skillVersion") if isinstance(data, dict) else None
+        except (ValueError, RuntimeError, OSError):
+            version = None
+        results.append({"path": str(candidate), "version": version or "未知"})
+    return results
+
+
+def check(theme, workspace=None, expected=None):
     lock = json.loads((VENDOR / "runtime-lock.json").read_text(encoding="utf-8"))
     py, spec = lock["python"], lock["openspec"]
     python, cli = VENDOR / py["program"], VENDOR / spec["program"]
     theme_file = "tokens.css" if theme == "company" else "demo-tokens.css"
     errors = []
+    if expected and expected != lock["skillVersion"]:
+        errors.append(f"技能版本不匹配，期望 {expected}，请核对本次 SKILL.md 路径")
 
     def verify(path, expected=None, *, normalize=False):
         if not path.is_file() or not path.stat().st_size:
@@ -72,6 +96,7 @@ def check(theme):
 
     return {
         "ok": not errors, "skillVersion": lock["skillVersion"], "skillRoot": str(ROOT),
+        "otherInstalls": other_installs(workspace or Path.cwd()),
         "python": {"path": str(python), "version": sys.version.split()[0],
                    "verified": verified, "expected": len(manifest)},
         "openspec": {"path": str(cli), "version": actual},
@@ -86,8 +111,11 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--theme", choices=("company", "generic"), default="company")
+    parser.add_argument("--workspace", type=Path, help="扫描工作区的同名入口，只读取版本号")
+    parser.add_argument("--expect-version", help="核对用户指定的版本")
     try:
-        result = check(parser.parse_args().theme)
+        args = parser.parse_args()
+        result = check(args.theme, args.workspace, args.expect_version)
     except (OSError, KeyError, ValueError, subprocess.SubprocessError) as exc:
         result = {"ok": False, "skillRoot": str(ROOT), "errors": [str(exc)]}
     print(json.dumps(result, ensure_ascii=False, indent=2))

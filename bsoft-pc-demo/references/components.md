@@ -154,3 +154,9 @@ function openDetails(row) {
 card(标题, 内容)、grid(左, 右) 及 task(挂载节点,{title,body,tools,actions,kind,dismiss}) 的内容插槽只传受信模板，用户值先转义。task 返回 dialog，kind 取 drawer、modal 或 full。dismiss 处理 Esc。invalid(控件,错误) 提示字段错误。见[可运行示例](../assets/examples/layout-gallery.html)。
 
 给 task 单独准备空节点（例如和主应用平级的 `<div id="task-host"></div>`），用 `document.getElementById("task-host")` 精确选取。首次打开会替换宿主的所有子节点，禁止复用侧栏、内容区或应用根节点。再次调用会更新已打开的同一对话框，未保存数据先妥善处理。打开、关闭、再次打开后都要确认菜单、页签与焦点仍正常。
+
+## 先复用两种组合
+
+L02 优先用 `BsoftVisual.workbench({title, detail, actions, summary, body})`。title、detail 传纯文本，包含优先对象编号、异常值、依据和下一步。actions 放带 data-primary 的处理按钮，summary 放同源计算的指标或分类，body 放可筛选的队列。办理后根据最新数据重新选取优先对象。没有待办时去掉处理按钮。简单只读 L01 不套此结构。
+
+L05、L08 及需要并排核对的 L06 用 `BsoftVisual.review({flow, evidence, decision, history})`，依次放时间轴或步骤、原始证据、办理区及可选历史。作为 `task` 的 body 并选 kind 为 modal 时使用 960px 宽弹窗。除 title、detail 外均是受信 HTML 插槽，用户输入必须转义。主按钮标 data-primary，独立操作组标 data-actions，首屏目标标 data-priority。参考布局示例 L02、L05。

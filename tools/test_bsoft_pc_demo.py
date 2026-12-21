@@ -55,11 +55,49 @@ class LocalChecks(unittest.TestCase):
             (self.folder / "index.html").write_text("".join(parts), encoding="utf8")
             status = self.call("review_visual.py", "--project", self.folder, success=expected)
             self.assertEqual(json.loads(status)["ok"], expected)
+        probe(tags + ["<body></body>"], False)
+        tags.append("<body><main>库存查询</main></body>")
         probe(tags + ["<style>p{color:var(--bf-theme-7)}</style>"], True)
         probe(tags + ["<style>p{color:var(--bf-unknown)}</style>"], False)
         probe(tags + ["<style>p{color:#abc}</style>"], False)
         probe([tags[1], tags[0], *tags[2:]], False)
         probe([tags[0], tags[2], tags[1], *tags[3:]], False)
+
+    def test_workspace(self):
+        root = self.folder / ".workbuddy/skills/bsoft-pc-demo/vendor"
+        root.mkdir(parents=True)
+        (root/"runtime-lock.json").write_text('{"skillVersion":"old"}',encoding="utf8")
+        args = ("check_environment.py","--workspace",self.folder)
+        r = json.loads(self.call(*args))
+        self.assertTrue(r['ok'])
+        self.assertEqual(r['otherInstalls'][0]['version'],'old')
+        self.assertEqual(Path(r['skillRoot']).resolve(),SKILL.resolve())
+        self.assertFalse(json.loads(self.call(*args,"--expect-version","old",success=False))['ok'])
+
+    def test_coverage(self):
+        main = self.folder / "docs/PRODUCT_SPEC.md"
+        tasks = self.folder / "openspec/changes/stock-lookup/tasks.md"
+        main.parent.mkdir()
+        tasks.parent.mkdir(parents=True)
+        tasks.write_text("- [ ] 1.1 Build", encoding="utf-8")
+        case = SPEC.replace('## P01 查询','## P01 查询\n视觉：L01｜首屏=库存｜动作=查物料｜表达=表格｜容器=单页')
+        case = case.replace('原文第 1 条 | 库管查物料 M02 |','原文查物料 | 库管核对数量 | 查物料→A01、A02 |').replace('查 M','查物料 M')
+        def verify(doc, success=False, count=1):
+            main.write_text(doc,encoding='utf8')
+            data=json.loads(self.call("review_spec.py","--project",self.folder,"--visual",
+                                      "--requirements",str(count),success=success))
+            self.assertEqual(data['ok'], success)
+            return str(data)
+        verify(case, True)
+        verify(case + "\n| A03 | 必选 | 【通用】离线打开 | 控制台错误 0 条 |", True)
+        self.assertIn("未关联需求",verify(case + "\n| A03 | 必选 | 离线打开 | 控制台错误 0 条 |"))
+        self.assertIn("未提及",verify(case.replace("查物料 M99","查询 M99")))
+        self.assertIn("未解释",verify(case.replace("→A01、A02","→A01")))
+        self.assertIn("不在第三列",verify(case.replace("→A01","→A03、A01")))
+        self.assertIn("可核对",verify(case.replace('16 件','有数据')))
+        rows='\n'.join(f'| R{i:02} | P01 | A01 | 原文第{i}条 | 查看 |' for i in range(1,9))
+        bad=case.replace(next(x for x in case.splitlines() if x.startswith('| R01')),rows).replace('16 件','有数据')
+        self.assertIn('第六列',verify(bad,False,8))
 
     def test_theme(self):
         actual = json.loads(self.call("check_environment.py"))

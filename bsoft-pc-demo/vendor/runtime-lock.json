@@ -1,5 +1,5 @@
 {
-  "skillVersion": "2026.12.21.2",
+  "skillVersion": "2026.12.21.3",
   "platform": "windows-x64",
   "openspec": {
     "version": "2.3.0",
@@ -19,8 +19,8 @@
     "license": "python/windows-x64/LICENSE.txt"
   },
   "pcAssetSha256LF": {
-    "business-components.css": "5925df25fcd4ef9a77f81dbb4db403ef2d8e28266b5c047fe6d6af1072b313bc",
-    "business-components.js": "1ef1c1c3519a5b78ef411bca9675eb5f33118f74a4ce78fe1f6f73b895844ad5",
+    "business-components.css": "3eaeb7b83319b2dd1bc32ea89abeeb13dce841b11d398999baff029f4bc2ab80",
+    "business-components.js": "9e4b90082dd0c91ff4f1f49a510fce0e49f40d7e7512ae3c64c4c98393d38101",
     "components.css": "f740c272306abb60546b724b66d38b8075c6f7a57fba2eee9f53fec6a27a0f27",
     "components.js": "0638717d17057853cd8c6c6870f8574126d55a4421fd737b63e3db9a3e603672",
     "demo-tokens.css": "27ac529c00813e1a782928a474029a9d75845a3e62fbca493010d2a8acad63f3",

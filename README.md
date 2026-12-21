@@ -10,6 +10,8 @@ Windows x64 版包含 Python 3.14.11、OpenSpec 2.3.0、公司 PC V2.3.0 主题�
 
 > 请读取当前仓库的 bsoft-pc-demo/SKILL.md，按该目录的技能执行，先检查包内环境。目标是仓库旁的新项目「演示项目」，先给我可确认的页面规格，等我确认后再制作。我的需求是……
 
+在 WorkBuddy 里也可直接指定本次克隆的 SKILL.md 路径。若工作区曾经装过同名技能，请查看 otherInstalls 和 skillRoot，目录联接指向旧克隆时应先更新联接指向的那份仓库，或指定新位置重新读取。检查仅报告目录，不自动切换或修改配置。
+
 不用把示例或技能目录当作项目。若已有同名安装，请明确本次目录并核对检查输出中的 `skillRoot` 和 `skillVersion`。希望用快捷指令时，可把完整的技能目录放入目标项目的 `.agents/skills/`，在支持该目录的客户端中选择「创业慧康 PC 售前原型」或使用 `$bsoft-pc-demo`。
 
 ## 先确认一次，再制作
@@ -25,7 +27,7 @@ Windows x64 版包含 Python 3.14.11、OpenSpec 2.3.0、公司 PC V2.3.0 主题�
 可从仓库根目录手动复查。正常使用时让技能执行即可。
 
 ```powershell
-& '.\bsoft-pc-demo\check.cmd'
+& '.\bsoft-pc-demo\check.cmd' --workspace (Get-Location).Path --expect-version 2026.12.21.3
 ```
 
 返回 `ok`、实际目录、版本、程序摘要校验结果与所选主题。`optionalInternalGuide` 为 false 表示没有可选内部资料。通用主题检查加 `--theme generic`。若缺件或摘要异常，请恢复同版完整目录。检查和打包均使用本地文件，禁用 OpenSpec 遥测与更新检查。AI 客户端与模型本身的联网需求取决于使用环境。
@@ -44,11 +46,11 @@ $python = '.\bsoft-pc-demo\vendor\python\windows-x64\python.exe'
 
 ## 视觉与交互
 
-[十种布局示例](bsoft-pc-demo/assets/examples/layout-gallery.html) 请在克隆后本地打开。初稿按[视觉策略](bsoft-pc-demo/references/visual-design.md)逐页注明布局及业务重点。制作时先加载主题和基础组件，按需添加 BsoftVisual。保留业务样式源文件，统一放在 pc/ 标准资源以外。原有确认稿不要求重写。
+[十种布局示例](bsoft-pc-demo/assets/examples/layout-gallery.html) 请在克隆后本地打开。初稿按[视觉策略](bsoft-pc-demo/references/visual-design.md)逐页注明布局及业务重点。制作时先加载主题和基础组件，按需添加 BsoftVisual。优先任务与证据对照可直接用 workbench、review。保留业务样式源文件，统一放在 pc/ 标准资源以外。原有确认稿不要求重写。
 
 ```powershell
 & $python -B './bsoft-pc-demo/scripts/review_spec.py' --project $demo --requirements $count --visual
-& $python -B './bsoft-pc-demo/scripts/review_visual.py' --project $demo
+& $python -B './bsoft-pc-demo/scripts/review_visual.py' --project $demo --browser
 ```
 
-第一条命令在规划阶段使用，第二条在打包后检查。最后在浏览器执行 [V01–V18](bsoft-pc-demo/references/visual-review.md)，单独记录功能与视觉结果。
+第一条命令校验新规格的原文短语与验收对应关系，历史五列稿保留原命令（不加 --visual）。第二条仅用于自己生成的可信单文件，以本机 Chrome 或 Edge 测量三档首屏。不加 --browser 只检查静态内容，不能据此判定实测通过。最后在浏览器执行 [V01–V18](bsoft-pc-demo/references/visual-review.md)，单独记录功能与视觉结果。

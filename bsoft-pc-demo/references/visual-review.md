@@ -21,6 +21,6 @@
 - V17 键盘、焦点、Esc 和非颜色提示
 - V18 离线单文件无外部请求
 
-先运行 `scripts/review_visual.py --project 项目目录` 检查源码、模式、主题顺序。浏览器中可读取 `BsoftVisual.inspect()`，对标有 data-priority 的首屏对象核对 bottom ≤ 720，对 data-actions 统计可用 data-primary。测量不能代替业务判断，不适用时注明具体原因。静态检查不判断图片构图或业务正确性。
+用 `scripts/review_visual.py --project 项目目录 --browser` 检查主题及本次生成页面的首屏。只对可信成品执行。使用本机 Chrome 或 Edge 临时配置，隔离框架限制外部加载，测量加载时三个尺寸的可见文字、横向溢出、已标注的重点与主动作。screens 为空、缺少对应标记、启动失败或异步加载尚未完成时，不据此判定相关项通过。需另测真实 file:// 副本、交互、外部请求和业务内容。浏览器中可读取 `BsoftVisual.inspect()`，对标有 data-priority 的首屏对象核对 bottom ≤ 720，对 data-actions 统计可用 data-primary。测量不能代替业务判断，不适用时注明具体原因。静态检查不判断图片构图或业务正确性。
 
 另作五问试读。短时能否识别任务？能否读出最大问题和具体对象？如何看见动作前后差异？谁接手、还差什么？截图能否脱离讲解说明价值？给出依据、问题和限制，真人五秒试读未做时须如实说明。

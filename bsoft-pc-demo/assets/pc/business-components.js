@@ -19,11 +19,23 @@ window.BsoftVisual = (() => {
   }).join(""));
   const card = (title,slot) => wrap("section","card",wrap("h3","title",e(title))+slot);
   const grid = (a,b)=>wrap("div","grid",a+b);
+  // Text is escaped. Markup slots are trusted, just like card() and grid().
+  function workbench({title, detail="", summary="", actions="", body=""}){
+    return '<div class="bv-workbench"><section class="bv-priority" data-priority="当前任务">'+
+      '<div><strong>'+e(title)+'</strong><div>'+e(detail)+'</div></div>'+
+      (actions?'<div data-actions>'+actions+'</div>':'')+'</section>'+
+      (summary?'<section class="bv-summary">'+summary+'</section>':'')+body+'</div>';
+  }
+  function review({flow="", evidence, decision, history=""}){
+    return '<div class="bv-review">'+flow+grid('<div>'+evidence+'</div>','<div>'+decision+'</div>')+
+      (history?'<details><summary>查看处理历史</summary>'+history+'</details>':'')+'</div>';
+  }
   function task(host,{title,body,actions="",tools="",kind="drawer",dismiss}){
     const old=host.querySelector("dialog[open]");
     const el=old||document.createElement("dialog");
-    el.className="bv-task";el.dataset.kind=kind;el.setAttribute("aria-label",title);
+    el.className="bv-task";el.toggleAttribute("data-wide",kind==="modal"&&String(body).includes('class="bv-review"'));el.dataset.kind=kind;el.setAttribute("aria-label",title);
     el.innerHTML="<header><strong>"+e(title)+"</strong>"+tools+"</header><section>"+body+"</section><footer>"+actions+"</footer>";
+    el.querySelector("footer").setAttribute("data-actions","");
     el.oncancel=ev=>{ev.preventDefault();dismiss?dismiss():el.close()};
     if(!old){host.replaceChildren(el);el.showModal()}
     el.tabIndex=-1;el.focus({preventScroll:true});
@@ -45,5 +57,5 @@ window.BsoftVisual = (() => {
       actions:visible("[data-actions]").map(x=>x.querySelectorAll("[data-primary]:not(:disabled)").length),
       dialogs:visible("dialog[open]").map(x=>({focused:x.contains(document.activeElement),bounds:bounds(x)}))};
   }
-  return Object.freeze({metrics,tag,fields,card,grid,alert,steps,timeline,bars,task,invalid,inspect});
+  return Object.freeze({workbench,review,metrics,tag,fields,card,grid,alert,steps,timeline,bars,task,invalid,inspect});
 })();

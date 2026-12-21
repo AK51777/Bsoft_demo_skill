@@ -11,6 +11,47 @@ ID = r"[RPA]\d{2,}"
 TICK = re.compile(r"(?m)^\s*[-*+]\s+\[[xX✓√]\]")
 
 
+def check_coverage(rows, cases, errors):
+    """Verify declared capability links, not the meaning of the original request."""
+    linked, seen = set(), {}
+    capabilities = 0
+    for rid, row in rows.items():
+        if len(row) < 6:
+            errors.append(f"{rid} 缺少第六列，列出原文短语→验收编号")
+            continue
+        allowed = set(re.findall(r"A\d{2,}", row[2]))
+        mapped = set()
+        for item in re.split("[；;]", row[5].strip("；; ")):
+            phrase, _, ids = item.partition("→")
+            phrase = phrase.strip()
+            if (len(phrase) < 2 or phrase not in row[3]
+                    or phrase in {"支持", "具备", "实现", "能够", "可以", "功能", "要求", "原文"}
+                    or not re.fullmatch(r"A\d{2,}(?:[、,， ]+A\d{2,})*", ids.strip())):
+                errors.append(f"{rid} 请按原文中的具体短语→A01、A02 填写 {item}")
+                continue
+            capabilities += 1
+            anchors = set(re.findall(r"A\d{2,}", ids))
+            if not anchors <= allowed:
+                errors.append(f"{rid} {phrase} 的验收不在第三列")
+            for aid in sorted(anchors):
+                if aid in cases and not any(phrase in col for col in cases[aid]):
+                    errors.append(f"{rid} {aid} 步骤或期望未提及 {phrase}")
+            mapped.update(anchors)
+        if allowed - mapped:
+            errors.append(f"{rid} 未解释验收 {sorted(allowed - mapped)} 对应的能力")
+        linked.update(allowed)
+    for aid, (action, expected) in cases.items():
+        if aid not in linked and not action.startswith("【通用】"):
+            errors.append(f"{aid} 未关联需求")
+        if re.fullmatch(r"(?:正常|成功|通过|正确|完成|有数据|展示数据|符合预期|显示正常|操作成功|查询成功|正常显示|功能正常)[。.!！]?", expected):
+            errors.append(f"{aid} 请写明实际可核对的对象、数值或状态变化")
+        signature = re.sub(r"\s+", "", action+"｜"+expected)
+        if signature in seen:
+            errors.append(f"{aid} 和 {seen[signature]} 操作与期望相同，请共用编号或补足差异")
+        seen[signature] = aid
+    return capabilities
+
+
 def check(project, count, visual=False):
     errors = []
     main = project / "docs/PRODUCT_SPEC.md"
@@ -33,6 +74,7 @@ def check(project, count, visual=False):
             files[path] = body
 
     requirements, cases = {}, []
+    source_rows, examples = {}, {}
     pages = re.findall(r"^#{2,6}\s+(P\d{2,})(?!\d)", spec, re.M)
     if visual:
         for section in re.split(r"(?m)(?=^#{2,6}\s+P\d{2,})", spec)[1:]:
@@ -57,12 +99,17 @@ def check(project, count, visual=False):
                 if len(cols) < 5 or not all(cols[:5]):
                     errors.append(f"{key} 需填写页面、验收、来源和行为")
                 requirements[key] = cols[1:3]
+                source_rows[key] = cols
             if re.fullmatch(r"A\d{2,}", key):
                 cases.append(key)
+                if len(cols) >= 4:
+                    examples[key] = (cols[2], cols[3])
                 if len(cols) < 4 or not all(cols[:4]):
                     errors.append(f"{key} 缺少级别、步骤或期望")
                 if any(re.fullmatch(r"(?:已)?(?:通过|完成|合格)|pass(?:ed)?|[✅✓√]", c, re.I) for c in cols):
                     errors.append(f"{key} 未制作前不得预填实测结论")
+
+    capabilities = check_coverage(source_rows, examples, errors) if visual else None
 
     def names(items):
         return "、".join(sorted(items))
@@ -90,7 +137,7 @@ def check(project, count, visual=False):
     if TICK.search(task_text) or not pending:
         errors.append("规划阶段实施任务应为未勾选的待办")
     return {"ok": not errors, "version": version, "change": change, "requirements": len(requirements),
-            "pages": len(pages), "cases": len(cases), "pendingTasks": pending, "errors": errors}
+            "capabilityLinks": capabilities, "pages": len(pages), "cases": len(cases), "pendingTasks": pending, "errors": errors}
 
 
 if __name__ == "__main__":
