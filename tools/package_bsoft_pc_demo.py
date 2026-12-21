@@ -1,4 +1,4 @@
-"""Build the internal Windows x64 Bsoft skill ZIP from approved package assets."""
+"""Build a public or internal Windows x64 Bsoft skill ZIP from approved package assets."""
 
 import argparse
 import hashlib
@@ -19,13 +19,18 @@ FILES = (
     "references/workflow.md",
     "references/page-spec.md",
     "references/components.md",
-    "references/pc/source/bsoft-ued-v2.3.0.pdf",
+    "check.cmd",
+    "scripts/check_environment.py",
+    "scripts/review_spec.py",
+    "references/requirement-analysis.md",
+    "references/business-analysis.md",
+    "references/demo-scenarios.md",
+    "references/spec-review.md",
     "assets/openspec/config.yaml",
     "assets/pc/tokens.css",
     "assets/pc/demo-tokens.css",
     "assets/pc/components.css",
     "assets/pc/components.js",
-    "assets/examples/index.html",
     "assets/examples/preview.html",
     "assets/examples/app.js",
     "assets/examples/data.js",
@@ -44,7 +49,7 @@ def json_bytes(value):
     return (json.dumps(value, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
 
-def members(lock):
+def members(lock, public=False):
     vendor = SKILL / "vendor"
     openspec = lock["openspec"]
     python = lock["python"]
@@ -53,9 +58,14 @@ def members(lock):
     expected = {f"vendor/{python_dir}/{name}": digest for name, digest in python_files.items()}
     expected["vendor/" + openspec["program"]] = openspec["programSha256"]
 
+    expected["vendor/" + openspec["license"]] = openspec["licenseSha256"]
+
     paths = set(FILES)
-    paths.update(path.relative_to(SKILL).as_posix() for path in (SKILL / "references/pc").glob("*.md"))
-    paths.update(path.relative_to(SKILL).as_posix() for path in (SKILL / "references/pc/figures").glob("*.png"))
+    if not public:
+        paths.update(("references/pc/source/bsoft-ued-v2.3.0.pdf", "references/pc/index.md",
+                      "assets/examples/index.html"))
+        paths.update(path.relative_to(SKILL).as_posix() for path in (SKILL / "references/pc").glob("*.md"))
+        paths.update(path.relative_to(SKILL).as_posix() for path in (SKILL / "references/pc/figures").glob("*.png"))
     paths.update("vendor/" + name for name in (openspec["license"], python["license"], python["files"]))
     paths.update(expected)
     content = {}
@@ -63,6 +73,10 @@ def members(lock):
         path = (SKILL / name).resolve()
         if not path.is_relative_to(SKILL) or not path.is_file():
             raise ValueError(f"缺少发布清单文件，或文件超出技能目录 {name}")
+        if name.startswith("assets/pc/"):
+            actual = hashlib.sha256(path.read_text(encoding="utf-8").encode()).hexdigest()
+            if actual != lock["pcAssetSha256LF"][path.name]:
+                raise ValueError(f"主题或组件摘要不匹配 {name}")
         digest = sha256(path)
         if name in expected and digest != expected[name]:
             raise ValueError(f"包内运行时摘要与锁定文件不一致 {name}")
@@ -80,20 +94,22 @@ def zip_info(name, date):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=REPO / "dist")
+    parser.add_argument("--public", action="store_true", help="仅收录公开的技能文件与内置工具")
     args = parser.parse_args()
     dist = args.out.resolve()
     dist.mkdir(parents=True, exist_ok=True)
 
     lock = json.loads((SKILL / "vendor/runtime-lock.json").read_text(encoding="utf-8"))
-    content = members(lock)
+    content = members(lock, args.public)
+    edition = 'public' if args.public else 'internal'
     release = {
         "skill": "bsoft-pc-demo", "version": lock["skillVersion"], "platform": lock["platform"],
         "theme": "PC V2.3.0", "openspec": lock["openspec"]["version"],
-        "python": lock["python"]["version"], "distribution": "公司内部",
+        "python": lock["python"]["version"], "distribution": "公开" if args.public else "公司内部",
         "files": content,
     }
     date = tuple(int(part) for part in lock["skillVersion"].split(".")[:3])
-    name = f"bsoft-pc-demo-{lock['skillVersion']}-{lock['platform']}-internal"
+    name = f"bsoft-pc-demo-{lock['skillVersion']}-{lock['platform']}-{edition}"
     target = dist / (name + ".zip")
     with tempfile.TemporaryDirectory(dir=dist, prefix=".bsoft-zip-") as directory:
         pending = Path(directory) / target.name

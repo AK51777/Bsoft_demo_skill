@@ -1,4 +1,4 @@
 interface:
   display_name: "创业慧康 PC 售前原型"
-  short_description: "在一个技能中完成售前演示规格、公司版离线原型、浏览器验收和项目归档"
-  default_prompt: "用 $bsoft-pc-demo 整理这次售前需求，先给我完整的 PC Demo 规格，确认后制作并实测交付。"
+  short_description: "从业务需求推演页面、样本和验收条件，确认后制作并实测公司主题离线原型"
+  default_prompt: "用 $bsoft-pc-demo 分析这次售前需求，先给我可逐条核对的页面规格和演示路径，确认后再制作并实测。"

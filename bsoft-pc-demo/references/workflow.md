@@ -6,7 +6,11 @@
 
 下面以 PowerShell 为例。`$skill` 和 `$demo` 分别是技能根和实际 Demo 项目的绝对路径，`$change` 是本次变更编号。参数分开传递，以支持中文及空格路径。
 
+先用本次根目录的 `check.cmd` 做离线检查。默认公司主题，明确指定通用时加 `--theme generic`。若用户自带主题，单独核对其来源、变量和适配情况。检查报告中的内部资料与主题分别判断。缺件时给出版本、缺失路径和恢复同版完整目录的办法，避免调用系统程序、从别处混装或静默换主题。环境受限时仍可完成不依赖工具的业务分析，明确标注未执行的步骤。
+
 ```powershell
+& (Join-Path $skill 'check.cmd')
+if ($LASTEXITCODE -ne 0) { throw '请核对上面列出的技能文件和版本' }
 $python = Join-Path $skill 'vendor/python/windows-x64/python.exe'
 $runner = Join-Path $skill 'scripts/openspec_runner.py'
 & $python -B $runner info
@@ -21,11 +25,15 @@ $runner = Join-Path $skill 'scripts/openspec_runner.py'
 
 ## 第一轮编制规格
 
-- 从现有资料提取使用角色、入口、必演动作及预期结果。优先沿用已明确的业务口径和字段。截图默认用于参考业务内容、字段和布局，控件外观按已选设计规范确定。材料之间有冲突时按用户给出的优先级处理，无法定夺且会改变结果的内容列为待决项。
-- 出稿前检查本次提供的设计资料、可访问的项目资源，以及 skill 内 `references/pc/index.md` 和 `assets/pc/tokens.css`。默认采用公司 PC V2.3.0，引用可用的公司规则与适配主题。已找到的资源直接写明路径。缺少影响制作的资料时，说明缺件及需要用户作出的选择。明确采用通用主题时使用 `assets/pc/demo-tokens.css`，选择其他主题时记录其规则与来源。
-- 集中补问会改变页面范围、业务口径、操作结果或交付方式的问题，同一任务最多两轮。可逆的选择写明拟采用值，例如列顺序、默认每页条数。达到两轮后出完整规格，保留需要用户明确决定的事项。
-- 依[模板](page-spec.md)整理完整的待确认版本。出稿前沿每条必演路径核对页面入口、字段和操作规则，确认能用规格中的初始数据推得验收结果。根据页面范围采用[工作台外框规则](components.md#工作台外框规则)。业务界面默认省略「演示模式」和刷新复位说明，复位方法随交付说明提供。在指定的 Demo 项目目录可保存为 `docs/PRODUCT_SPEC.md`，并将版本和文档入口交给用户审阅。尚无目标目录时在对话中提供完整规格。复杂场景引用同版本的配套文件。
-- 有目标项目时，将完整页面规格保存为 `docs/PRODUCT_SPEC.md`，在 OpenSpec 变更中引用本版规格和验收编号。先校验变更，再展示待确认规格、变更编号及验收条件。此时新变更的实施任务为待办。
+- 阅读[需求理解](requirement-analysis.md)、[业务分析](business-analysis.md)和[演示场景](demo-scenarios.md)。先从材料提取可核对的承诺，保留资料来源和已确认的业务口径，按任务选择深度。截图用于参考业务字段与布局。优先沿用用户明确的设计和资料优先级。关键差异最多集中询问两轮，可逆项写明默认值。
+- 用[规格模板](page-spec.md)编制一版完整主稿。按[工作台外框规则](components.md#工作台外框规则)补足适用的导航与交互。默认不在业务界面显示「演示模式」和刷新复位说明。复位办法随交付说明提供。
+- 在目标项目保存 `docs/PRODUCT_SPEC.md`。按 CLI 输出顺序完成提案、行为规格、设计和任务。变更引用同版主稿、页面和验收编号。行为规格写具体条件、结果和反例，任务全部待办。不要把规划完成写成成品通过。
+- 按[复核指南](spec-review.md)回查原文，手算样本，检查同一版本、引用和变更。`$count` 取自原始需求条数，不能从生成行数反推。无明确编号的请求按已提取的独立目标计数。展示版本、完整文件、代表路径和待决事项，等用户一次审阅。
+
+```powershell
+& $python -B (Join-Path $skill 'scripts/review_spec.py') --project $demo --requirements $count
+& $python -B $runner --project $demo validate $change
+```
 
 ## 版本确认
 

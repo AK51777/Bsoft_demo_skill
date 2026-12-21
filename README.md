@@ -1,27 +1,43 @@
 # bsoft-pc-demo
 
-用中文将 PC 售前演示需求整理成可确认、可验收的页面开发规格。确认后制作和实测离线 HTML，并用包内 OpenSpec 在演示项目中归档规格、变更和验收证据。
+把售前需求整理成可审阅的 PC 页面规格。确认后，使用创业慧康主题与组件制作单文件离线演示，用内置 OpenSpec 记录规格、验收和交付快照。
 
-## 项目中使用
+## 从仓库直接用
 
-本仓库提供技能源码、配置模板和运行时校验清单。公司内部另行分发 Windows x64 ZIP，内含 OpenSpec、Python 和公司 PC 原型资料。
+Windows x64 版包含 Python 3.14.11、OpenSpec 2.3.0、公司 PC V2.3.0 主题、组件和打包工具。完整克隆或下载仓库 ZIP 后解压，保留整个 [bsoft-pc-demo](bsoft-pc-demo/SKILL.md) 目录。无需另装 Python、Node.js 或 OpenSpec。
 
-将内部分发包中的 `bsoft-pc-demo` 目录解压到目标项目的 `.agents/skills/`，在 Codex 打开该项目并选择「创业慧康 PC 售前原型」。 [Skill 入口](bsoft-pc-demo/SKILL.md)
+在 WorkBuddy 或 Codex 中打开仓库，直接发以下指令并附上需求。
 
-1. 在目标 Demo 项目用 `$bsoft-pc-demo` 提供业务描述、招标条款或参考截图。打开项目中的 `docs/PRODUCT_SPEC.md`，审阅页面、字段、操作、数据口径和验收项。 [规格模板](bsoft-pc-demo/references/page-spec.md)
-2. 确认最新版本，例如「确认规格 v1，请按该版制作、验收并归档」。用同一个对话查看交付 HTML、演示步骤和验收证据。
-3. 在目标项目的 `openspec/specs/` 查当前行为规格，在 `openspec/changes/archive/` 查历次已交付版本和快照。
+> 请读取当前仓库的 bsoft-pc-demo/SKILL.md，按该目录的技能执行，先检查包内环境。目标是仓库旁的新项目「演示项目」，先给我可确认的页面规格，等我确认后再制作。我的需求是……
 
-公司版默认采用 PC V2.3.0。仓库随附公司主题 `bsoft-pc-demo/assets/pc/tokens.css`。布局与控件规则从有权访问的项目资料中取得，完整公司规范的本地索引位于 `bsoft-pc-demo/references/pc/index.md`。使用公开用例的通用主题时，在需求中写「本次使用通用主题」。
+不用把示例或技能目录当作项目。若已有同名安装，请明确本次目录并核对检查输出中的 `skillRoot` 和 `skillVersion`。希望用快捷指令时，可把完整的技能目录放入目标项目的 `.agents/skills/`，在支持该目录的客户端中选择「创业慧康 PC 售前原型」或使用 `$bsoft-pc-demo`。
 
-组件参数、最小调用及主题引用见 [组件指南](bsoft-pc-demo/references/components.md)。
+## 先确认一次，再制作
 
-## 构建内部分发包
+1. 首轮从原始条款出发，识别业务对象、角色、结果和假设。简单查询只展开需要的字段、查找和返回。复杂任务按实际需要补足处理、交接、依据、例外和可复现样本。打开目标项目 `docs/PRODUCT_SPEC.md`，按原始需求 R、页面 P 和验收 A 核对。详见[规格模板](bsoft-pc-demo/references/page-spec.md)。
+2. 需要调整时在原对话中说明。看到完整版本后，可回复「确认规格 v1，请按该版制作、验收并归档」。按实际版本替换 v1。成品实测结果、演示步骤和复位办法在 `docs/ACCEPTANCE.md`。
+3. 默认交付 `index.html`，可复制到空目录离线打开。行为规格在项目 `openspec/specs/`，历次交付快照在 `openspec/changes/archive/`。
 
-维护者先按 [运行时清单](bsoft-pc-demo/vendor/runtime-lock.json) 中的来源和 SHA-256 校验下载的发行文件，将程序及许可放到清单指定的 `bsoft-pc-demo/vendor/` 相对路径。准备好已获授权的公司规范、图例及公司版示例入口后，在仓库根目录运行以下命令。
+## 主题与离线检查
+
+默认使用[公司主题](bsoft-pc-demo/assets/pc/tokens.css)和[组件](bsoft-pc-demo/references/components.md)。公开版已能使用公司配色与组件。完整内部设计规范、图例和内部示例单独保管，缺少 `references/pc/index.md` 不影响主题识别。公开示例采用通用主题，仅在明确指定时选用。
+
+可从仓库根目录手动复查。正常使用时让技能执行即可。
 
 ```powershell
-& '.\bsoft-pc-demo\vendor\python\windows-x64\python.exe' -B '.\tools\package_bsoft_pc_demo.py'
+& '.\bsoft-pc-demo\check.cmd'
 ```
 
-`dist/` 会生成带版本的 ZIP、SHA-256 文件和发布清单。
+返回 `ok`、实际目录、版本、程序摘要校验结果与所选主题。`optionalInternalGuide` 为 false 表示没有可选内部资料。通用主题检查加 `--theme generic`。若缺件或摘要异常，请恢复同版完整目录。检查和打包均使用本地文件，禁用 OpenSpec 遥测与更新检查。AI 客户端与模型本身的联网需求取决于使用环境。
+
+## 维护与打包
+
+在仓库根目录用内置 Python 执行。公开版仅收录明确列出的技能资源、运行时及许可，不收录客户项目和内部规范。
+
+```powershell
+$python = '.\bsoft-pc-demo\vendor\python\windows-x64\python.exe'
+& $python -B '.\tools\test_bsoft_pc_demo.py'
+& $python -B '.\tools\package_bsoft_pc_demo.py' --public
+```
+
+`dist/` 中生成版本 ZIP、SHA-256 和逐文件清单。具有完整内部资料的维护者省略 `--public` 可生成内部分发包。更新版本时同步核对[锁定清单](bsoft-pc-demo/vendor/runtime-lock.json)、Python 文件清单、许可、主题与组件的 LF 摘要，以及 Git 白名单。程序和许可按原始字节保留。

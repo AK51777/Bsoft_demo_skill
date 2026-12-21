@@ -4,24 +4,24 @@
 
 ## 引用方式
 
-开发时将 [`assets/pc/`](../assets/pc/) 的 `components.css`、`components.js` 和本次采用的主题文件复制到原型的 `pc/`。示例使用通用主题 `demo-tokens.css`。合作项目可提供自己的主题，沿用组件所需的变量名。采用公司规范时使用本地的 `tokens.css`，从可用的公司规则和图例中取布局和控件依据。
+默认先引用[公司主题](../assets/pc/tokens.css)，再加载组件。把 `assets/pc/tokens.css`、`components.css` 和 `components.js` 一起从已核对的技能目录复制到项目 `pc/`。完整规范与图例可按权限补充，缺少 `references/pc/index.md` 时公司主题仍可用。上方的独立用例和 `preview.html` 使用通用主题，仅用于学习交互。仅在明确选用通用主题时改用 `demo-tokens.css`。不要同时加载两套主题。合作项目自带主题时核对组件变量。
 
 ```html
-<link rel="stylesheet" href="pc/demo-tokens.css">
+<link rel="stylesheet" href="pc/tokens.css">
 <link rel="stylesheet" href="pc/components.css">
 <script defer src="pc/components.js"></script>
 <script defer src="app.js"></script>
 <div id="app"></div>
 ```
 
-下面的调用可放入 `app.js`，共用入口 `const app = document.getElementById("app")`、`const pc = window.BsoftPC`。表格字段或弹窗值可传文本、数字和 DOM 节点。组件使用文本节点写入普通数据。业务样式可重用 [主题变量](../assets/pc/demo-tokens.css)。计算、筛选和数据变更由调用方提供。
+下面的调用可放入 `app.js`，共用入口 `const app = document.getElementById("app")`、`const pc = window.BsoftPC`。表格字段或弹窗值可传文本、数字和 DOM 节点。组件使用文本节点写入普通数据。业务样式可重用 [主题变量](../assets/pc/tokens.css)。计算、筛选和数据变更由调用方提供。
 
 ## 生成单文件 HTML
 
-用 [`scripts/pack_html.py`](../scripts/pack_html.py) 将开发入口的本地样式、普通脚本和引用的媒体打包到交付文件。脚本使用 Python 标准库。如下从 skill 目录生成示例成品，项目可传入自己的开发入口和交付文件路径。
+用 [`scripts/pack_html.py`](../scripts/pack_html.py) 将开发入口的本地样式、普通脚本和引用的媒体打包到交付文件。脚本使用 Python 标准库。在 PowerShell 中用工作流已定位的内置 Python。`$entry` 为目标项目开发入口。
 
-```sh
-python scripts/pack_html.py assets/examples/preview.html assets/examples/standalone.html
+```powershell
+& $python -B (Join-Path $skill 'scripts/pack_html.py') $entry (Join-Path $demo 'index.html')
 ```
 
 按依赖顺序用 `defer` 从开发入口引用各本地脚本。样式表及其中常规的 `url(...)` 资源、HTML 中的图片等静态资源会被内嵌。演示数据用普通脚本或内联 JSON 装载。已有模块、CSS 导入或动态资源读取的项目先合并或调整引用。构建后用移到空目录的成品离线实测。

@@ -1,14 +1,17 @@
 # 公开仓库使用文件白名单。新增文件先检查内容，再显式放行。
 /*
 !/.gitignore
+!/.gitattributes
 !/README.md
 !/tools/
 /tools/*
 !/tools/package_bsoft_pc_demo.py
+!/tools/test_bsoft_pc_demo.py
 !/bsoft-pc-demo/
 
 /bsoft-pc-demo/*
 !/bsoft-pc-demo/SKILL.md
+!/bsoft-pc-demo/check.cmd
 !/bsoft-pc-demo/agents/
 !/bsoft-pc-demo/assets/
 !/bsoft-pc-demo/references/
@@ -17,10 +20,61 @@
 
 /bsoft-pc-demo/vendor/*
 !/bsoft-pc-demo/vendor/runtime-lock.json
+!/bsoft-pc-demo/vendor/openspec/
+/bsoft-pc-demo/vendor/openspec/*
+!/bsoft-pc-demo/vendor/openspec/2.3.0/
+/bsoft-pc-demo/vendor/openspec/2.3.0/*
+!/bsoft-pc-demo/vendor/openspec/2.3.0/LICENSE
+!/bsoft-pc-demo/vendor/openspec/2.3.0/windows-x64/
+/bsoft-pc-demo/vendor/openspec/2.3.0/windows-x64/*
+!/bsoft-pc-demo/vendor/openspec/2.3.0/windows-x64/openspec.exe
+!/bsoft-pc-demo/vendor/python/
+/bsoft-pc-demo/vendor/python/*
+!/bsoft-pc-demo/vendor/python/windows-x64/
+/bsoft-pc-demo/vendor/python/windows-x64/*
+!/bsoft-pc-demo/vendor/python/windows-x64/LICENSE.txt
+!/bsoft-pc-demo/vendor/python/windows-x64/_asyncio.pyd
+!/bsoft-pc-demo/vendor/python/windows-x64/_bz2.pyd
+!/bsoft-pc-demo/vendor/python/windows-x64/_ctypes.pyd
+!/bsoft-pc-demo/vendor/python/windows-x64/_decimal.pyd
+!/bsoft-pc-demo/vendor/python/windows-x64/_elementtree.pyd
+!/bsoft-pc-demo/vendor/python/windows-x64/_hashlib.pyd
+!/bsoft-pc-demo/vendor/python/windows-x64/_lzma.pyd
+!/bsoft-pc-demo/vendor/python/windows-x64/_multiprocessing.pyd
+!/bsoft-pc-demo/vendor/python/windows-x64/_overlapped.pyd
+!/bsoft-pc-demo/vendor/python/windows-x64/_queue.pyd
+!/bsoft-pc-demo/vendor/python/windows-x64/_remote_debugging.pyd
+!/bsoft-pc-demo/vendor/python/windows-x64/_socket.pyd
+!/bsoft-pc-demo/vendor/python/windows-x64/_sqlite3.pyd
+!/bsoft-pc-demo/vendor/python/windows-x64/_ssl.pyd
+!/bsoft-pc-demo/vendor/python/windows-x64/_uuid.pyd
+!/bsoft-pc-demo/vendor/python/windows-x64/_wmi.pyd
+!/bsoft-pc-demo/vendor/python/windows-x64/_zoneinfo.pyd
+!/bsoft-pc-demo/vendor/python/windows-x64/_zstd.pyd
+!/bsoft-pc-demo/vendor/python/windows-x64/libcrypto-3.dll
+!/bsoft-pc-demo/vendor/python/windows-x64/libffi-8.dll
+!/bsoft-pc-demo/vendor/python/windows-x64/libssl-3.dll
+!/bsoft-pc-demo/vendor/python/windows-x64/libtommath.dll
+!/bsoft-pc-demo/vendor/python/windows-x64/pyexpat.pyd
+!/bsoft-pc-demo/vendor/python/windows-x64/python.cat
+!/bsoft-pc-demo/vendor/python/windows-x64/python.exe
+!/bsoft-pc-demo/vendor/python/windows-x64/python3.dll
+!/bsoft-pc-demo/vendor/python/windows-x64/python314._pth
+!/bsoft-pc-demo/vendor/python/windows-x64/python314.dll
+!/bsoft-pc-demo/vendor/python/windows-x64/python314.zip
+!/bsoft-pc-demo/vendor/python/windows-x64/pythonw.exe
+!/bsoft-pc-demo/vendor/python/windows-x64/select.pyd
+!/bsoft-pc-demo/vendor/python/windows-x64/sqlite3.dll
+!/bsoft-pc-demo/vendor/python/windows-x64/unicodedata.pyd
+!/bsoft-pc-demo/vendor/python/windows-x64/vcruntime140.dll
+!/bsoft-pc-demo/vendor/python/windows-x64/vcruntime140_1.dll
+!/bsoft-pc-demo/vendor/python/windows-x64/winsound.pyd
 !/bsoft-pc-demo/vendor/python-windows-x64.sha256.json
 
 /bsoft-pc-demo/scripts/*
 !/bsoft-pc-demo/scripts/pack_html.py
+!/bsoft-pc-demo/scripts/review_spec.py
+!/bsoft-pc-demo/scripts/check_environment.py
 !/bsoft-pc-demo/scripts/openspec_runner.py
 
 /bsoft-pc-demo/agents/*
@@ -51,6 +105,10 @@
 !/bsoft-pc-demo/references/components.md
 !/bsoft-pc-demo/references/workflow.md
 !/bsoft-pc-demo/references/page-spec.md
+!/bsoft-pc-demo/references/requirement-analysis.md
+!/bsoft-pc-demo/references/business-analysis.md
+!/bsoft-pc-demo/references/demo-scenarios.md
+!/bsoft-pc-demo/references/spec-review.md
 
 # 公司规范、图例和本地公司版入口。
 *.[Pp][Dd][Ff]
