@@ -164,6 +164,81 @@ class LocalChecks(unittest.TestCase):
         ]:
             verify(extra.replace(old, new), code)
 
+    def test_linkage(self):
+        main = self.folder / "docs/PRODUCT_SPEC.md"
+        tasks = self.folder / "openspec/changes/lookup-stock/tasks.md"
+        main.parent.mkdir()
+        tasks.parent.mkdir(parents=True)
+        tasks.write_text("- [ ] 1.1 Build", encoding="utf8")
+
+        def review(doc, code=None, total=0):
+            with self.subTest(code=code, tail=doc[-90:]):
+                main.write_text(doc, encoding="utf8")
+                data = json.loads(self.call("review_spec.py", "--project", self.folder, "--linkage",
+                                            "--requirements", "1", success=code is None))
+                if code:
+                    self.assertIn(code, str(data["errors"]))
+                else:
+                    self.assertEqual(data["linkage"]["links"], total)
+                self.assertEqual(main.read_text("utf8"), doc)
+
+        short = (SKILL / "references/page-spec.md").read_text("utf8").split("```markdown")[1].split("```")[0]
+        review(short)
+        review(short.replace("D1", "D2"))
+        example = (SKILL / "references/business-linkage.md").read_text("utf8").split("```markdown")[1].split("```")[0]
+        base = """# PC Demo 页面开发规格 v1
+变更编号：lookup-stock
+| R01 | P01 | A01、A02 | 工单派工与工单处理 | 派工后回查 | 工单→A01、A02 | D3 |
+
+### B01 派工
+关联：R01｜P01｜A01
+类型：办理
+样本：REQ-17
+来源：原文派工
+对象：申请
+触发：设备员确认
+动作：派工
+结果：创建工单
+回查：申请详情
+前态：待派工
+后态：已派工
+
+### B02 处理
+关联：R01｜P01｜A02
+类型：办理
+样本：WO-07
+来源：原文处理
+对象：工单
+触发：工程师接单
+动作：填写处理结果
+结果：关闭工单
+回查：申请历史
+前态：待处理
+后态：已处理
+
+## P01 服务台
+视觉：L01｜首屏=待办｜动作=办理｜表达=明细｜容器=单页
+| A01 | 必选 | REQ-17 派工 | 生成工单 |
+| A02 | 必选 | 办理 WO-07 工单 | 申请历史新增处理意见 |
+"""
+        full = base + example
+        review(full, total=1)
+        review(full.replace("B01→B02", "B01→B01"), total=1)
+        review(base, "LQ04")
+        review(base + "联动：无｜原因=两项独立办理")
+        review(full + "\n联动：无｜原因=两项独立办理", "LQ04")
+        review(full.replace("B01→B02", "B01→B09"), "LQ04")
+        review(full.replace("B01→B02", "B02→B01", 1), "LQ04")
+        review(full.replace("关联键=", "遗漏="), "LQ03")
+        review(full.replace("传递=", "遗漏="), "LQ03")
+        review(full.replace("回查=", "遗漏="), "LQ03")
+        review(full.replace("在 REQ-17", "在 REQ-170"), "LQ01")
+        review(full.split("| A12")[0], "LQ16")
+        review(full.replace("A12 | 必选", "A12 | 可选"), "LQ16")
+        cycle = full.replace("【连续业务】B01→B02", "【连续业务】B01→B02→B01")
+        review(cycle, "LQ04")
+        review(cycle + "\n联动：B02→B01｜关联键=原申请号｜传递=回写处理意见｜回查=申请历史", total=2)
+
     def test_theme(self):
         actual = json.loads(self.call("check_environment.py"))
         self.assertTrue(actual["ok"])

@@ -35,6 +35,7 @@ FILES = (
     "references/requirement-analysis.md",
     "references/business-analysis.md",
     "references/business-scenarios.md",
+    "references/business-linkage.md",
     "references/demo-scenarios.md",
     "references/spec-review.md",
     "assets/openspec/config.yaml",

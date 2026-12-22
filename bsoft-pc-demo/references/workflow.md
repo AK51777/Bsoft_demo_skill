@@ -26,12 +26,12 @@ $runner = Join-Path $skill 'scripts/openspec_runner.py'
 ## 第一轮编制规格
 
 - 阅读[需求理解](requirement-analysis.md)、[业务分析](business-analysis.md)和[演示场景](demo-scenarios.md)。先从材料提取可核对的承诺，保留资料来源和已确认的业务口径，按任务选择深度。截图用于参考业务字段与布局。优先沿用用户明确的设计和资料优先级。关键差异最多集中询问两轮，可逆项写明默认值。
-- 有 D3/D4 时按[关键业务场景](business-scenarios.md)推演。用[规格模板](page-spec.md)编制一版完整主稿。按[工作台外框规则](components.md#工作台外框规则)补足适用的导航与交互。默认不在业务界面显示「演示模式」和刷新复位说明。复位办法随交付说明提供。
+- 有 D3/D4 时按[关键业务场景](business-scenarios.md)推演，再按[业务联动](business-linkage.md)明确共享数据、上下游和连续验收。用[规格模板](page-spec.md)编制一版完整主稿。按[工作台外框规则](components.md#工作台外框规则)补足适用的导航与交互。默认不在业务界面显示「演示模式」和刷新复位说明。复位办法随交付说明提供。
 - 在目标项目保存 `docs/PRODUCT_SPEC.md`。按 CLI 输出顺序完成提案、行为规格、设计和任务。变更引用同版主稿、适用的 B 场景、页面和验收编号。行为规格写具体条件、结果和反例，任务全部待办。不要把规划完成写成成品通过。
 - 按[复核指南](spec-review.md)回查原文，手算样本，检查同一版本、引用和变更。`$count` 取自原始需求条数，不能从生成行数反推。无明确编号的请求按已提取的独立目标计数。展示版本、完整文件、代表路径和待决事项，等用户一次审阅。
 
 ```powershell
-& $python -B (Join-Path $skill 'scripts/review_spec.py') --project $demo --requirements $count --visual --business
+& $python -B (Join-Path $skill 'scripts/review_spec.py') --project $demo --requirements $count --visual --business --linkage
 & $python -B $runner --project $demo validate $change
 ```
 
@@ -61,7 +61,8 @@ $runner = Join-Path $skill 'scripts/openspec_runner.py'
 
 1. 按规格中的顺序推进页面框架、演示数据及核心操作，复用适合当前场景的组件。开发可分文件，默认将 CSS、JavaScript、演示数据和必要媒体[打包到一个 HTML](components.md#生成单文件-html)。成品通过 `file://` 打开，运行资源全部内置。采用用户明确确认的其他运行方式时，按其约定验证交付入口。
 2. 默认只把交付的 HTML 复制到新建空目录，可改名以检查路径依赖。用浏览器在离线环境下实际打开该副本，检查控制台、样式、初始数据、目标视口和约定操作。确认页面加载和业务操作没有外部资源请求。工作台按适用范围逐项检查侧栏收展、页签切换、去重、状态保留、关闭和重开。状态变更检查同一编号的前后状态、列表总数、计数和处理记录。需要导出时打开实际文件，核对格式、筛选条件和内容。
-3. 修复可处理的问题并复测，以必选项全部通过为完成条件。提交单文件成品、演示顺序、复位方法、验收结果和约定证据。无法执行或未通过的验收项标明状态及具体原因。
+3. 有联动时在单文件内用现场输入或新生成的标识执行连续 A，过程中不复位，按[业务联动](business-linkage.md)核对适用 LQ 项和不变对照。记录来源、实际传递值和最终回查。
+4. 修复可处理的问题并复测，以必选项全部通过为完成条件。提交单文件成品、演示顺序、复位方法、验收结果和约定证据。无法执行或未通过的验收项标明状态及具体原因。
 
 对本次生成的可信单文件运行 `& $python -B (Join-Path $skill 'scripts/review_visual.py') --project $demo --browser`，检查返回的 sha256、screens 和 errors。无本机 Chrome、Edge 或启动受限时，去掉 --browser 仅做静态检查，另用实际浏览器补测并注明缺项。再按[视觉复核](visual-review.md)实测。仅源码检查通过时，浏览器与业务结论仍待执行。
 

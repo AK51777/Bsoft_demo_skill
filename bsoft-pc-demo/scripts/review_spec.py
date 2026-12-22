@@ -11,7 +11,7 @@ ID = r"[RPA]\d{2,}"
 TICK = re.compile(r"(?m)^\s*[-*+]\s+\[[xX✓√]\]")
 
 
-def check_coverage(rows, cases, errors):
+def check_coverage(rows, cases, errors, linkage=False):
     """Verify declared capability links, not the meaning of the original request."""
     linked, seen = set(), {}
     capabilities = 0
@@ -41,7 +41,7 @@ def check_coverage(rows, cases, errors):
             errors.append(f"{rid} 未解释验收 {sorted(allowed - mapped)} 对应的能力")
         linked.update(allowed)
     for aid, (action, expected) in cases.items():
-        if aid not in linked and not action.startswith("【通用】"):
+        if aid not in linked and not action.startswith("【通用】") and not (linkage and action.startswith("【连续业务】")):
             errors.append(f"{aid} 未关联需求")
         if re.fullmatch(r"(?:正常|成功|通过|正确|完成|有数据|展示数据|符合预期|显示正常|操作成功|查询成功|正常显示|功能正常)[。.!！]?", expected):
             errors.append(f"{aid} 请写明实际可核对的对象、数值或状态变化")
@@ -132,7 +132,54 @@ def check_business(spec, rows, cases, errors):
     return len(seen)
 
 
-def check(project, count, visual=False, business=False):
+def check_linkage(spec, cases, errors):
+    """Cross-check declared handoffs against the consecutive hops of acceptance paths."""
+    samples = {}
+    for block in re.split(r"(?m)(?=^#{1,6}[ \t]+)", spec):
+        title = re.match(r"^###\s+(B\d{2,})\s", block)
+        if title:
+            sample = re.search(r"(?m)^样本[：:](.*)$", block)
+            samples[title[1]] = sample[1].strip() if sample else ""
+    links, tested, paths, waived = set(), set(), 0, 0
+    for line in re.findall(r"(?m)^联动[：:](.*)$", spec):
+        if re.fullmatch(r"无｜原因=\s*\S.*", line.strip()):
+            waived += 1
+            continue
+        match = re.fullmatch(r"(B\d{2,})\s*→\s*(B\d{2,})｜关联键=([^｜]+)｜传递=([^｜]+)｜回查=([^｜]+)", line.strip())
+        if not match or any(x.strip() in {"", "无", "待定", "略", "同上", "-"} for x in match.groups()[2:]):
+            errors.append("LQ03 请按 联动：B01→B02｜关联键=…｜传递=…｜回查=… 说明真实依赖")
+            continue
+        edge = match[1], match[2]
+        if set(edge) - samples.keys():
+            errors.append("LQ04 联动引用未定义场景 " + "→".join(edge))
+        links.add(edge)
+    if samples and not links and not waived:
+        errors.append("LQ04 请声明业务联动，独立场景说明无联动的原因")
+    for aid, (action, expected) in cases.items():
+        if not action.startswith("【连续业务】"):
+            continue
+        paths += 1
+        match = re.fullmatch(r"【连续业务】\s*(B\d{2,}(?:\s*→\s*B\d{2,})+)\s+(\S.*)", action)
+        if not match:
+            errors.append(f"LQ16 {aid} 请在连续业务路径后空一格，填写起始样本和办理步骤")
+            continue
+        route = re.findall(r"B\d{2,}", match[1])
+        sample = samples.get(route[0])
+        if not sample or not re.search(r"(?<![A-Za-z0-9_-])"+re.escape(sample)+r"(?![A-Za-z0-9_-])", match[2]):
+            errors.append(f"LQ01 {aid} 步骤缺少起始场景 {route[0]} 的样本 {sample}")
+        for edge in zip(route, route[1:]):
+            if edge not in links:
+                errors.append(f"LQ04 {aid} 缺少联动 " + "→".join(edge))
+            tested.add(edge)
+    if waived > 1 or (waived and (links or paths)):
+        errors.append("LQ04 无联动声明重复或与实际路径冲突")
+    for edge in sorted(links - tested):
+        errors.append("LQ16 缺少连续业务验收 " + "→".join(edge))
+    return {"links": len(links), "paths": paths}
+
+
+def check(project, count, visual=False, business=False, linkage=False):
+    business = business or linkage
     visual = visual or business
     errors = []
     main = project / "docs/PRODUCT_SPEC.md"
@@ -183,6 +230,8 @@ def check(project, count, visual=False, business=False):
                 source_rows[key] = cols
             if re.fullmatch(r"A\d{2,}", key):
                 cases.append(key)
+                if linkage and len(cols) >= 3 and cols[2].startswith("【连续业务】") and cols[1] != "必选":
+                    errors.append(f"LQ16 {key} 连续业务须为必选")
                 if len(cols) >= 4:
                     examples[key] = (cols[2], cols[3])
                 if len(cols) < 4 or not all(cols[:4]):
@@ -190,9 +239,11 @@ def check(project, count, visual=False, business=False):
                 if any(re.fullmatch(r"(?:已)?(?:通过|完成|合格)|pass(?:ed)?|[✅✓√]", c, re.I) for c in cols):
                     errors.append(f"{key} 未制作前不得预填实测结论")
 
-    capabilities = check_coverage(source_rows, examples, errors) if visual else None
+    capabilities = check_coverage(source_rows, examples, errors, linkage) if visual else None
 
     scenes = check_business(spec, source_rows, examples, errors) if business else None
+
+    linked_cases = check_linkage(spec, examples, errors) if linkage else None
 
     def names(items):
         return "、".join(sorted(items))
@@ -220,7 +271,7 @@ def check(project, count, visual=False, business=False):
     if TICK.search(task_text) or not pending:
         errors.append("规划阶段实施任务应为未勾选的待办")
     return {"ok": not errors, "version": version, "change": change, "requirements": len(requirements),
-            "capabilityLinks": capabilities, "scenes": scenes, "pages": len(pages), "cases": len(cases), "pendingTasks": pending, "errors": errors}
+            "capabilityLinks": capabilities, "scenes": scenes, "linkage": linked_cases, "pages": len(pages), "cases": len(cases), "pendingTasks": pending, "errors": errors}
 
 
 if __name__ == "__main__":
@@ -230,11 +281,12 @@ if __name__ == "__main__":
     parser.add_argument("--requirements", required=True, type=int)
     parser.add_argument("--visual", action="store_true")
     parser.add_argument("--business", action="store_true", help="Check D/B scene links and visual draft")
+    parser.add_argument("--linkage", action="store_true", help="Check handoffs, business and visual draft")
     args = parser.parse_args()
     try:
         if args.requirements < 1:
             raise ValueError("请输入原始需求数量")
-        result = check(args.project.resolve(), args.requirements, args.visual, args.business)
+        result = check(args.project.resolve(), args.requirements, args.visual, args.business, args.linkage)
     except (OSError, ValueError) as exc:
         result = {"ok": False, "errors": [str(exc)]}
     print(json.dumps(result, ensure_ascii=False, indent=2))
