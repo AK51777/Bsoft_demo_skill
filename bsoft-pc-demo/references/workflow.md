@@ -26,12 +26,12 @@ $runner = Join-Path $skill 'scripts/openspec_runner.py'
 ## 第一轮编制规格
 
 - 阅读[需求理解](requirement-analysis.md)、[业务分析](business-analysis.md)和[演示场景](demo-scenarios.md)。先从材料提取可核对的承诺，保留资料来源和已确认的业务口径，按任务选择深度。截图用于参考业务字段与布局。优先沿用用户明确的设计和资料优先级。关键差异最多集中询问两轮，可逆项写明默认值。
-- 用[规格模板](page-spec.md)编制一版完整主稿。按[工作台外框规则](components.md#工作台外框规则)补足适用的导航与交互。默认不在业务界面显示「演示模式」和刷新复位说明。复位办法随交付说明提供。
-- 在目标项目保存 `docs/PRODUCT_SPEC.md`。按 CLI 输出顺序完成提案、行为规格、设计和任务。变更引用同版主稿、页面和验收编号。行为规格写具体条件、结果和反例，任务全部待办。不要把规划完成写成成品通过。
+- 有 D3/D4 时按[关键业务场景](business-scenarios.md)推演。用[规格模板](page-spec.md)编制一版完整主稿。按[工作台外框规则](components.md#工作台外框规则)补足适用的导航与交互。默认不在业务界面显示「演示模式」和刷新复位说明。复位办法随交付说明提供。
+- 在目标项目保存 `docs/PRODUCT_SPEC.md`。按 CLI 输出顺序完成提案、行为规格、设计和任务。变更引用同版主稿、适用的 B 场景、页面和验收编号。行为规格写具体条件、结果和反例，任务全部待办。不要把规划完成写成成品通过。
 - 按[复核指南](spec-review.md)回查原文，手算样本，检查同一版本、引用和变更。`$count` 取自原始需求条数，不能从生成行数反推。无明确编号的请求按已提取的独立目标计数。展示版本、完整文件、代表路径和待决事项，等用户一次审阅。
 
 ```powershell
-& $python -B (Join-Path $skill 'scripts/review_spec.py') --project $demo --requirements $count --visual
+& $python -B (Join-Path $skill 'scripts/review_spec.py') --project $demo --requirements $count --visual --business
 & $python -B $runner --project $demo validate $change
 ```
 

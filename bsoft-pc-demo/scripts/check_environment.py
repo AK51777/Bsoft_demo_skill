@@ -90,6 +90,7 @@ def check(theme, workspace=None, expected=None):
                  "SKILL.md", "assets/openspec/config.yaml", "scripts/pack_html.py",
                  "scripts/openspec_runner.py", "scripts/review_spec.py", "references/workflow.md",
                  "references/requirement-analysis.md", "references/business-analysis.md",
+                 "references/business-scenarios.md",
                  "references/demo-scenarios.md", "references/page-spec.md",
                  "references/spec-review.md", "references/components.md"):
         verify(ROOT / name)

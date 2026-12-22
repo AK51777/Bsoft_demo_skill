@@ -52,7 +52,79 @@ def check_coverage(rows, cases, errors):
     return capabilities
 
 
-def check(project, count, visual=False):
+SCENE_FIELDS = {
+    "办理": ("BQ05", "前态 后态"), "决策": ("BQ04", "依据 判定 反证"),
+    "交接": ("BQ06", "接手 接收入口"), "异常": ("BQ07", "异常 恢复"),
+    "批量": ("BQ08", "范围 分项结果"), "产物": ("BQ09", "产物 查看入口"),
+    "数值": ("BQ10", "数值变化 核算"),
+}
+
+
+def check_business(spec, rows, cases, errors):
+    """Check declared links and observable witnesses. Domain reasoning stays with the reviewer."""
+    needs, seen = {}, set()
+    for rid, row in rows.items():
+        level = row[6] if len(row) > 6 else ""
+        if level not in {"D1", "D2", "D3", "D4", "D3+D4"}:
+            errors.append(f"BQ01 {rid} 第七列须声明 D1、D2、D3、D4 或 D3+D4")
+        needs[rid] = {kind for depth, kind in (("D3", "办理"), ("D4", "决策")) if depth in level}
+
+    for section in re.split(r"(?m)(?=^#{1,6}[ \t]+)", spec):
+        if not re.match(r"^#+[ \t]+B\d", section):
+            continue
+        title = re.fullmatch(r"###[ \t]+(B\d{2,})[ \t]+\S.*", section.splitlines()[0])
+        if not title or title[1] in seen:
+            errors.append(f"BQ11 场景编号重复或标题格式错误 {section.splitlines()[0]}")
+            continue
+        bid = title[1]
+        seen.add(bid)
+        fields = {}
+        for key, val in re.findall(r"(?m)^([\u4e00-\u9fff]+)[：:](.*)$", section):
+            if key in fields:
+                errors.append(f"BQ11 {bid} 重复字段 {key}")
+            fields[key] = val.strip()
+        def require(code, keys):
+            missing = [k for k in keys.split() if fields.get(k, "") in {"", "-", "无", "待定", "待补", "同上", "略"}]
+            if missing:
+                errors.append(f"{code} {bid} 请补充 {'、'.join(missing)}")
+
+        require("BQ01", "来源 对象 触发 动作 结果 回查")
+        require("BQ12", "样本")
+        kinds = set(re.split(r"[、,， ]+", fields.get("类型", "")))
+        if not kinds <= SCENE_FIELDS.keys():
+            errors.append(f"BQ11 {bid} 请核对类型")
+        for kind in sorted(kinds & SCENE_FIELDS.keys()):
+            require(*SCENE_FIELDS[kind])
+        for a, b, code in (("前态", "后态", "BQ05"), ("判定", "反证", "BQ04")):
+            if fields.get(a) and fields[a] == fields.get(b):
+                errors.append(f"{code} {bid} {a}与{b}相同")
+        groups = fields.get("关联", "").split("｜")
+        if len(groups) != 3 or any(not re.fullmatch(k+r"\d{2,}(?:[、,， ]+"+k+r"\d{2,})*", g.strip())
+                                   for k, g in zip("RPA", groups)):
+            errors.append(f"BQ11 {bid} 应写 关联：R01｜P01｜A01")
+            continue
+        rs, ps, aids = [set(re.findall(ID, g)) for g in groups]
+        if rs - rows.keys():
+            errors.append(f"BQ02 {bid} 未定义需求 {sorted(rs - rows.keys())}")
+        valid = rs & rows.keys()
+        for i, refs in enumerate((ps, aids), 1):
+            allowed = {rid: set(re.findall(ID, rows[rid][i])) for rid in valid if len(rows[rid]) > i}
+            if refs - set().union(*allowed.values()) or any(not refs & ids for ids in allowed.values()):
+                errors.append(f"BQ03 {bid} 页面或验收与所列需求不匹配 {sorted(refs)}")
+        for rid in valid:
+            needs[rid] -= kinds
+        sample = fields.get("样本", "")
+        if sample and not any(re.search(r"(?<![A-Za-z0-9_-])"+re.escape(sample)+r"(?![A-Za-z0-9_-])", col)
+                              for aid in aids for col in cases.get(aid, ())):
+            errors.append(f"BQ12 {bid} 关联验收中缺少样本 {sample}")
+    for rid, missing in needs.items():
+        if missing:
+            errors.append(f"BQ01 {rid} 缺少关键场景 {'、'.join(sorted(missing))}")
+    return len(seen)
+
+
+def check(project, count, visual=False, business=False):
+    visual = visual or business
     errors = []
     main = project / "docs/PRODUCT_SPEC.md"
     spec = main.read_text(encoding="utf-8-sig")
@@ -111,6 +183,8 @@ def check(project, count, visual=False):
 
     capabilities = check_coverage(source_rows, examples, errors) if visual else None
 
+    scenes = check_business(spec, source_rows, examples, errors) if business else None
+
     def names(items):
         return "、".join(sorted(items))
 
@@ -137,7 +211,7 @@ def check(project, count, visual=False):
     if TICK.search(task_text) or not pending:
         errors.append("规划阶段实施任务应为未勾选的待办")
     return {"ok": not errors, "version": version, "change": change, "requirements": len(requirements),
-            "capabilityLinks": capabilities, "pages": len(pages), "cases": len(cases), "pendingTasks": pending, "errors": errors}
+            "capabilityLinks": capabilities, "scenes": scenes, "pages": len(pages), "cases": len(cases), "pendingTasks": pending, "errors": errors}
 
 
 if __name__ == "__main__":
@@ -146,11 +220,12 @@ if __name__ == "__main__":
     parser.add_argument("--project", required=True, type=Path)
     parser.add_argument("--requirements", required=True, type=int)
     parser.add_argument("--visual", action="store_true")
+    parser.add_argument("--business", action="store_true", help="Check D/B scene links and visual draft")
     args = parser.parse_args()
     try:
         if args.requirements < 1:
             raise ValueError("请输入原始需求数量")
-        result = check(args.project.resolve(), args.requirements, args.visual)
+        result = check(args.project.resolve(), args.requirements, args.visual, args.business)
     except (OSError, ValueError) as exc:
         result = {"ok": False, "errors": [str(exc)]}
     print(json.dumps(result, ensure_ascii=False, indent=2))

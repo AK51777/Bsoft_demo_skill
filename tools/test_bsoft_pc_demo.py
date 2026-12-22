@@ -101,6 +101,63 @@ class LocalChecks(unittest.TestCase):
         bad=case.replace(next(x for x in case.splitlines() if x.startswith('| R01')),rows).replace('16 件','有数据')
         self.assertIn('第六列',verify(bad,False,8))
 
+    def test_business_scenarios(self):
+        main = self.folder / "docs/PRODUCT_SPEC.md"
+        tasks = self.folder / "openspec/changes/lookup-stock/tasks.md"
+        main.parent.mkdir()
+        tasks.parent.mkdir(parents=True)
+        tasks.write_text("- [ ] 1.1 Build", encoding="utf-8")
+
+        def verify(doc, code=None):
+            with self.subTest(code=code, size=len(doc)):
+                main.write_text(doc, encoding="utf8")
+                data = json.loads(self.call("review_spec.py", "--project", self.folder, "--business",
+                                            "--requirements", "1", success=code is None))
+                if code:
+                    self.assertIn(code, str(data["errors"]))
+                else:
+                    self.assertEqual(data["scenes"], doc.count("### B"))
+                self.assertEqual(main.read_text(encoding="utf8"), doc)
+
+        # Exercise the actual published short example and the conditional scene example.
+        template = (SKILL / "references/page-spec.md").read_text("utf8").split("```markdown")[1].split("```")[0]
+        verify(template)
+        verify(template.replace("D1", "D2"))
+        verify(template.replace("D1", "D3"), "BQ01")
+        scene = (SKILL / "references/business-scenarios.md").read_text("utf8").split("\n### B01 ")[1].split("\n\n")[0]
+        draft = """# PC Demo 页面开发规格 v1
+变更编号：lookup-stock
+
+| R01 | P01、P02 | A01、A02 | 部分收货，差额退回采购处理 | 入库核对差额 | 收货→A01、A02 | D3+D4 |
+
+### B01 """ + scene + """
+## P01 收货
+视觉：L01｜首屏=订单｜动作=收货｜表达=表格｜容器=单页
+## P02 待补
+视觉：L01｜首屏=待补｜动作=查订单｜表达=表格｜容器=单页
+| A01 | 必选 | PO-03 收货 95 件 | 待补 5 件 |
+| A02 | 必选 | 复位后 PO-03 收货 100 件 | 待补清单为空 |
+"""
+        verify(draft)
+        extra = draft.replace("交接、数值", "交接、数值、异常、批量、产物").replace("## P01", """异常：重复入账被阻止
+恢复：保留原单，刷新后按明细重查
+范围：本次选中两行
+分项结果：新增一行，重复一行跳过
+产物：实收入库明细
+查看入口：收货历史
+## P01""")
+        verify(extra)
+        for old, new, code in [
+            ("R01｜", "R02｜", "BQ02"), ("｜P01、P02", "｜P03", "BQ03"),
+            ("｜A01、A02", "｜A09", "BQ03"), ("反证：", "缺：", "BQ04"),
+            ("后态：", "缺：", "BQ05"), ("接收入口：", "缺：", "BQ06"),
+            ("恢复：", "缺：", "BQ07"), ("分项结果：", "缺：", "BQ08"),
+            ("查看入口：", "缺：", "BQ09"), ("核算：", "缺：", "BQ10"),
+            ("### B01", "### B1", "BQ11"), ("样本：PO-03", "样本：PO-0", "BQ12"),
+            ("办理、决策", "办理", "BQ01"), ("### B01", "### B01 重复\n### B01", "BQ11")
+        ]:
+            verify(extra.replace(old, new), code)
+
     def test_theme(self):
         actual = json.loads(self.call("check_environment.py"))
         self.assertTrue(actual["ok"])

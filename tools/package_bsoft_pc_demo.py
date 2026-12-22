@@ -34,6 +34,7 @@ FILES = (
     "scripts/review_spec.py",
     "references/requirement-analysis.md",
     "references/business-analysis.md",
+    "references/business-scenarios.md",
     "references/demo-scenarios.md",
     "references/spec-review.md",
     "assets/openspec/config.yaml",
