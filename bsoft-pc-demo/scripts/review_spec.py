@@ -62,12 +62,16 @@ SCENE_FIELDS = {
 
 def check_business(spec, rows, cases, errors):
     """Check declared links and observable witnesses. Domain reasoning stays with the reviewer."""
-    needs, seen = {}, set()
+    needs, seen, uncovered = {}, set(), {}
     for rid, row in rows.items():
         level = row[6] if len(row) > 6 else ""
         if level not in {"D1", "D2", "D3", "D4", "D3+D4"}:
             errors.append(f"BQ01 {rid} 第七列须声明 D1、D2、D3、D4 或 D3+D4")
         needs[rid] = {kind for depth, kind in (("D3", "办理"), ("D4", "决策")) if depth in level}
+        # Reuse the R-to-A matrix to catch a dropped branch of a multi-scene requirement.
+        if needs[rid]:
+            uncovered[rid] = {aid for aid in re.findall(r"A\d{2,}", row[2])
+                              if aid in cases and not cases[aid][0].startswith(("【通用】", "【轻量】"))}
 
     for section in re.split(r"(?m)(?=^#{1,6}[ \t]+)", spec):
         if not re.match(r"^#+[ \t]+B\d", section):
@@ -113,6 +117,8 @@ def check_business(spec, rows, cases, errors):
                 errors.append(f"BQ03 {bid} 页面或验收与所列需求不匹配 {sorted(refs)}")
         for rid in valid:
             needs[rid] -= kinds
+            if rid in uncovered:
+                uncovered[rid] -= aids
         sample = fields.get("样本", "")
         if sample and not any(re.search(r"(?<![A-Za-z0-9_-])"+re.escape(sample)+r"(?![A-Za-z0-9_-])", col)
                               for aid in aids for col in cases.get(aid, ())):
@@ -120,6 +126,9 @@ def check_business(spec, rows, cases, errors):
     for rid, missing in needs.items():
         if missing:
             errors.append(f"BQ01 {rid} 缺少关键场景 {'、'.join(sorted(missing))}")
+    for rid, orphaned in uncovered.items():
+        if orphaned:
+            errors.append(f"BQ03 {rid} 存在没有关联 B 场景的业务验收 {'、'.join(sorted(orphaned))}")
     return len(seen)
 
 

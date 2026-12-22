@@ -139,6 +139,12 @@ class LocalChecks(unittest.TestCase):
 | A02 | 必选 | 复位后 PO-03 收货 100 件 | 待补清单为空 |
 """
         verify(draft)
+        partial = draft.replace("｜A01、A02", "｜A01")
+        verify(partial, "BQ03")
+        mixed = partial.replace("复位后 PO-03 收货 100 件 | 待补清单为空",
+                                "【轻量】查 PO-03 收货记录 | 显示第 1 行")
+        verify(mixed)
+        verify(mixed.replace("【轻量】", "【通用】"))
         extra = draft.replace("交接、数值", "交接、数值、异常、批量、产物").replace("## P01", """异常：重复入账被阻止
 恢复：保留原单，刷新后按明细重查
 范围：本次选中两行

@@ -20,7 +20,7 @@ description: 将中文售前需求、招标条款或截图转成可确认的 PC 
 3. 按[视觉设计](references/visual-design.md)和[布局选择](references/page-layouts.md)逐页写视觉行。根据[业务关系](references/business-visualization.md)及[任务容器](references/task-containers.md)安排重点、操作、数据和返回。简单查询保持简洁。
 4. [设计演示路径](references/demo-scenarios.md)。用固定样本串联页面，通过成功、失败与恢复推导数据和操作。只读查询保持精简。
 5. 按[规格模板](references/page-spec.md)写出 R 需求 → 适用时的 B 场景 → P 页面 → A 验收的完整版本，工作台和交付约束见[组件指南](references/components.md)。有目标目录时用内置工具初始化或续接**该 Demo 项目**，将主稿写入 `docs/PRODUCT_SPEC.md`。依工作流生成对应的 OpenSpec 规划材料，实施任务全部待办。尚无目标路径时在对话出稿。
-6. 每个 R 的第六列把原文短语逐项关联到 A，A 用固定样本写清操作前后结果，第七列写深度。新稿运行 review_spec.py --business --visual，漏掉的并列能力先补齐。按[出稿复核](references/spec-review.md)逐条反查、推演样本，并做结构检查和严格校验。提供当前版本、完整入口、关键演示路径、待决事项和验收条件。收到修改就合并为新版，等待该版确认。
+6. 每个 R 的第六列把原文短语逐项关联到 A，A 用固定样本写清操作前后结果，第七列写深度。逐个反查复杂需求的业务 A 是否落到对应 B。新稿运行 review_spec.py --business --visual，漏掉的并列能力先补齐。按[出稿复核](references/spec-review.md)逐条反查、推演样本，并做结构检查和严格校验。提供当前版本、完整入口、关键演示路径、待决事项和验收条件。收到修改就合并为新版，等待该版确认。
 
 ## 第二阶段 · 按确认版制作并实测
 

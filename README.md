@@ -27,7 +27,7 @@ Windows x64 版包含 Python 3.14.11、OpenSpec 2.3.0、公司 PC V2.3.0 主题�
 可从仓库根目录手动复查。正常使用时让技能执行即可。
 
 ```powershell
-& '.\bsoft-pc-demo\check.cmd' --workspace (Get-Location).Path --expect-version 2026.12.21.4
+& '.\bsoft-pc-demo\check.cmd' --workspace (Get-Location).Path --expect-version 2026.12.21.5
 ```
 
 返回 `ok`、实际目录、版本、程序摘要校验结果与所选主题。`optionalInternalGuide` 为 false 表示没有可选内部资料。通用主题检查加 `--theme generic`。若缺件或摘要异常，请恢复同版完整目录。检查和打包均使用本地文件，禁用 OpenSpec 遥测与更新检查。AI 客户端与模型本身的联网需求取决于使用环境。
@@ -57,4 +57,4 @@ $python = '.\bsoft-pc-demo\vendor\python\windows-x64\python.exe'
 
 ## 关键业务场景
 
-新稿按能力标注深度。查询和单步修改（D1、D2）沿用页面与验收。多环节办理、分析决策（D3、D4）在同一主稿增加[关键业务场景 B](bsoft-pc-demo/references/business-scenarios.md)，用一笔样本把需求、依据、处置结果与可回查的验收关联起来。新稿用 `--business`（包含视觉规格检查），历史稿仍可使用原命令。工具仅检查声明的结构和引用，业务差异靠反例推演与浏览器实测核对。
+新稿按能力标注深度。查询和单步修改（D1、D2）沿用页面与验收。多环节办理、分析决策（D3、D4）在同一主稿增加[关键业务场景 B](bsoft-pc-demo/references/business-scenarios.md)，用一笔样本把需求、依据、处置结果与可回查的验收关联起来。新稿用 `--business`（包含视觉规格检查），历史稿仍可使用原命令。复杂条款逐个反查业务验收对应的 B。工具仅检查声明的结构和引用，业务差异靠反例推演与浏览器实测核对。
