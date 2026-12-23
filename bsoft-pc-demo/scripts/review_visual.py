@@ -142,10 +142,17 @@ def inspect(root, theme, browser=False):
         screens = browser_check(root, html)
         for row in screens:
             errors.extend(f"{row['width']}px {msg}" for msg in row['errors'])
+    unmeasured = [] if screens else ["没有浏览器首屏测量"]
+    for row in screens:
+        if not row["priorities"]:
+            unmeasured.append(f"{row['width']}px 未测到标注的首屏重点")
+        if not row["actions"]:
+            unmeasured.append(f"{row['width']}px 未测到标注的操作组")
     return dict(ok=not errors, errors=errors, styles=audited, assets=positions,
                 sha256=hashlib.sha256((root/'index.html').read_bytes()).hexdigest(),
                 screens=screens, scope="三档首屏" if screens else "静态检查",
-                manual="按 V01–V18 在浏览器实测，静态检查不能判定视觉效果")
+                unmeasured=unmeasured,
+                manual="ok 仅代表上述范围。按 V01–V18 逐页实测，V07 对照页面目标与 A，缺测项补测或说明不适用原因。")
 
 
 if __name__=="__main__":
@@ -158,6 +165,6 @@ if __name__=="__main__":
     try:
         result=inspect(args.project.resolve(),'tokens.css' if args.theme=='company' else 'demo-tokens.css', args.browser)
     except (ValueError,OSError,KeyError,subprocess.SubprocessError) as ex:
-        result=dict(ok=False,errors=[str(ex)])
+        result=dict(ok=False, errors=[str(ex)], screens=[], unmeasured=["未获得完整首屏测量"])
     print(json.dumps(result,ensure_ascii=False,indent=2))
     sys.exit(int(not result['ok']))

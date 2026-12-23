@@ -27,7 +27,7 @@ Windows x64 版包含 Python 3.14.11、OpenSpec 2.3.0、公司 PC V2.3.0 主题�
 可从仓库根目录手动复查。正常使用时让技能执行即可。
 
 ```powershell
-& '.\bsoft-pc-demo\check.cmd' --workspace (Get-Location).Path --expect-version 2026.12.22
+& '.\bsoft-pc-demo\check.cmd' --workspace (Get-Location).Path --expect-version 2026.12.23.1
 ```
 
 返回 `ok`、实际目录、版本、程序摘要校验结果与所选主题。`optionalInternalGuide` 为 false 表示没有可选内部资料。通用主题检查加 `--theme generic`。若缺件或摘要异常，请恢复同版完整目录。检查和打包均使用本地文件，禁用 OpenSpec 遥测与更新检查。AI 客户端与模型本身的联网需求取决于使用环境。
@@ -46,14 +46,14 @@ $python = '.\bsoft-pc-demo\vendor\python\windows-x64\python.exe'
 
 ## 视觉与交互
 
-[十种布局示例](bsoft-pc-demo/assets/examples/layout-gallery.html) 请在克隆后本地打开。初稿按[视觉策略](bsoft-pc-demo/references/visual-design.md)逐页注明布局及业务重点。制作时先加载主题和基础组件，按需添加 BsoftVisual。优先任务与证据对照可直接用 workbench、review。保留业务样式源文件，统一放在 pc/ 标准资源以外。原有确认稿不要求重写。
+[十种布局示例](bsoft-pc-demo/assets/examples/layout-gallery.html) 请在克隆后本地打开。初稿按[视觉策略](bsoft-pc-demo/references/visual-design.md)逐页注明业务目标、设计意图、信息重点和必选验收。制作任务引用 P 和对应 A，实施指引的 `pageGoals` 会带回该页目标与验收步骤。布局模式和组合组件均可自主选择。制作时先加载主题和基础组件，按需添加 BsoftVisual。优先任务与证据对照可直接用 workbench、review。保留业务样式源文件，统一放在 pc/ 标准资源以外。原有确认稿不要求重写。
 
 ```powershell
 & $python -B './bsoft-pc-demo/scripts/review_spec.py' --project $demo --requirements $count --visual --business --linkage
 & $python -B './bsoft-pc-demo/scripts/review_visual.py' --project $demo --browser
 ```
 
-第一条命令校验新规格的原文短语、关键场景、联动路径与验收对应关系。历史五列稿省略全部检查开关，六列稿仅加 `--visual`。第二条仅用于自己生成的可信单文件，以本机 Chrome 或 Edge 测量三档首屏。不加 --browser 只检查静态内容，不能据此判定实测通过。最后在浏览器执行 [V01–V18](bsoft-pc-demo/references/visual-review.md)，单独记录功能与视觉结果。
+第一条命令校验新规格的原文短语、关键场景、联动路径与验收对应关系。历史五列稿省略全部检查开关，六列稿仅加 `--visual`。第二条仅用于自己生成的可信单文件，以本机 Chrome 或 Edge 测量三档首屏。不加 --browser 只检查静态内容，不能据此判定实测通过。最后在浏览器执行 [V01–V18](bsoft-pc-demo/references/visual-review.md)，单独记录功能与视觉结果。新稿按 [V07 示例](bsoft-pc-demo/references/visual-review.md#用本版操作核对目标)逐页记录实际效果并链接本版证据。仅通过自动检查不能证明目标已经实现。
 
 ## 关键业务场景
 

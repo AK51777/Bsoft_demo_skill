@@ -16,6 +16,10 @@ import tempfile
 
 
 SKILL = Path(__file__).resolve().parents[1]
+# The embedded Python uses an isolated ._pth without the script directory.
+sys.path.insert(0, str(SKILL / "scripts"))
+from review_spec import page_goals, required_cases, task_refs
+
 VENDOR = SKILL / "vendor"
 LOCK = json.loads((VENDOR / "runtime-lock.json").read_text(encoding="utf-8"))
 EXE = VENDOR / LOCK["openspec"]["program"]
@@ -161,6 +165,21 @@ def approval(project, name):
     return recorded
 
 
+def project_goals(project, name):
+    """Only read project data. Never import code from the demo."""
+    checklist = local(project, "docs/ACCEPTANCE_CHECKLIST.md")
+    tasks = local(project, Path("openspec/changes") / name / "tasks.md")
+    errors = []
+    spec = local(project, SPEC).read_text("utf-8-sig")
+    cases = required_cases(spec, checklist.read_text("utf-8-sig") if checklist.is_file() else "")
+    goals = page_goals(
+        spec, cases,
+        re.findall(r"(?m)^[ \t]*-[ \t]+\[[ xX]\][ \t]+(.+)$", tasks.read_text("utf-8-sig")), errors)
+    if errors:
+        raise ValueError("\n".join(errors))
+    return goals, cases
+
+
 def approve(project, name, version, kind):
     status = cli(project, "status", "--change", name)
     if not status.get("isPlanningComplete"):
@@ -175,6 +194,7 @@ def approve(project, name, version, kind):
         if (previous.get("specSha256") == digest and previous.get("kind") == kind
                 and previous.get("companionSha256") == companion_digests(project)):
             return approval(project, name)
+    project_goals(project, name)
     data = {
         "change": name, "version": version, "specSha256": digest, "kind": kind,
         "companionSha256": companion_digests(project),
@@ -188,6 +208,40 @@ def approve(project, name, version, kind):
     return data
 
 
+def check_goal_evidence(project, report, goals):
+    """Check traceability only. Reviewers judge the observed business result."""
+    if not goals:
+        return
+    root = local(project, "docs/evidence")
+    link = re.compile(r"\[[^\]]+\]\((evidence/[^)]+)\)")
+    seen = set()
+    for line in report.splitlines():
+        cells = [s.strip() for s in line.strip().strip("|").split("|")]
+        if len(cells) != 4 or cells[0] != "V07":
+            continue
+        _, refs, observed, result = cells
+        ids = task_refs(refs)
+        pages = {i for i in ids if i.startswith("P")}
+        for page in pages & goals.keys():
+            aids = ids - pages
+            if pages != {page} or not aids or not aids <= goals[page]["验收"].keys():
+                raise ValueError(f"V07 {page} 请单列该页及其关联的必选 A。")
+            if page in seen or result != "通过":
+                raise ValueError(f"V07 {page} 需唯一且已通过的本版复核结果。")
+            links = link.findall(observed)
+            note = link.sub("", observed).strip()
+            if not links or note in {"", "-", "通过", "正常", "待核", "待测", "符合预期"}:
+                raise ValueError(f"V07 {page} 请填写实际观察并链接本版 evidence/ 文件。")
+            for href in links:
+                proof = (project / "docs" / href.split("#", 1)[0]).resolve()
+                if not proof.is_relative_to(root) or not proof.is_file() or not proof.stat().st_size:
+                    raise ValueError(f"V07 {page} 证据不存在、为空或越界 {href}")
+            seen.add(page)
+    missing = goals.keys() - seen
+    if missing:
+        raise ValueError("V07 缺少页面目标复核与实测证据 " + "、".join(sorted(missing)))
+
+
 def delivery_files(project, name, confirmed):
     text = local(project, REPORT).read_text(encoding="utf-8-sig")
     expected = {
@@ -198,6 +252,8 @@ def delivery_files(project, name, confirmed):
         found = field(text, label)
         if (found.lower() if label == "成品 SHA-256" else found) != value:
             raise ValueError(f"验收记录的“{label}”与本次归档不符。")
+    goals, _ = project_goals(project, name)
+    check_goal_evidence(project, text, goals)
     paths = [SPEC, REPORT, DEMO]
     paths.extend(path for path in SPEC_COMPANIONS if local(project, path).is_file())
     evidence = local(project, "docs/evidence")
@@ -296,9 +352,22 @@ def execute(project, args):
     if operation == "approve":
         return approve(project, name, args.version, args.kind)
     if operation == "instructions":
-        if args.artifact == "apply":
-            approval(project, name)
-        return cli(project, "instructions", args.artifact, "--change", name)
+        if args.artifact != "apply":
+            return cli(project, "instructions", args.artifact, "--change", name)
+        approval(project, name)
+        goals, cases = project_goals(project, name)
+        plan = cli(project, "instructions", "apply", "--change", name)
+        for task in plan.get("tasks", []):
+            ids = task_refs(task["description"])
+            linked = {p: goal for p, goal in goals.items() if p in ids}
+            if linked:
+                # A page can span several tasks. Expand only the current task's checks.
+                checks = {a: cases[a] for a in sorted(ids) if cases.get(a)}
+                if len(linked) == 1 and checks:
+                    page, goal = next(iter(linked.items()))
+                    linked[page] = {**goal, "验收": checks}
+                task["pageGoals"] = linked
+        return plan
     if operation == "validate":
         return validate(project, name)
     return archive(project, name)

@@ -56,7 +56,10 @@ class LocalChecks(unittest.TestCase):
         def probe(parts, expected):
             (self.folder / "index.html").write_text("".join(parts), encoding="utf8")
             status = self.call("review_visual.py", "--project", self.folder, success=expected)
-            self.assertEqual(json.loads(status)["ok"], expected)
+            result = json.loads(status)
+            self.assertEqual(result["ok"], expected)
+            self.assertEqual(result["screens"], [])
+            self.assertTrue(result["unmeasured"])
         probe(tags + ["<body></body>"], False)
         tags.append("<body><main>库存查询</main></body>")
         probe(tags + ["<style>p{color:var(--bf-theme-7)}</style>"], True)
@@ -106,7 +109,7 @@ class LocalChecks(unittest.TestCase):
         tasks = self.folder / "openspec/changes/lookup-stock/tasks.md"
         main.parent.mkdir()
         tasks.parent.mkdir(parents=True)
-        tasks.write_text("- [ ] 1.1 Build", encoding="utf-8")
+        tasks.write_text("- [ ] 1.1 P01 查库存 A01、A02", encoding="utf-8")
 
         def verify(doc, code=None):
             with self.subTest(code=code, size=len(doc)):
@@ -169,7 +172,7 @@ class LocalChecks(unittest.TestCase):
         tasks = self.folder / "openspec/changes/lookup-stock/tasks.md"
         main.parent.mkdir()
         tasks.parent.mkdir(parents=True)
-        tasks.write_text("- [ ] 1.1 Build", encoding="utf8")
+        tasks.write_text("- [ ] 1.1 P01 查库存 A01、A02", encoding="utf8")
 
         def review(doc, code=None, total=0):
             with self.subTest(code=code, tail=doc[-90:]):
@@ -238,6 +241,140 @@ class LocalChecks(unittest.TestCase):
         cycle = full.replace("【连续业务】B01→B02", "【连续业务】B01→B02→B01")
         review(cycle, "LQ04")
         review(cycle + "\n联动：B02→B01｜关联键=原申请号｜传递=回写处理意见｜回查=申请历史", total=2)
+
+    def test_page_goals(self):
+        main = self.folder / "docs/PRODUCT_SPEC.md"
+        tasks = self.folder / "openspec/changes/lookup-stock/tasks.md"
+        main.parent.mkdir()
+        tasks.parent.mkdir(parents=True)
+        example = (SKILL / "references/page-spec.md").read_text("utf8").split("\x60\x60\x60markdown")[1].split("\x60\x60\x60")[0]
+
+        def check(body, task="P01 验证 A01、A02", problem=None):
+            main.write_text(body, encoding="utf8")
+            tasks.write_text("- [ ] 1.1 " + task, encoding="utf8")
+            result = json.loads(self.call("review_spec.py", "--project", self.folder, "--requirements", "1",
+                                          "--linkage", success=not problem))
+            if problem:
+                self.assertIn(problem, str(result["errors"]))
+            return result["pageGoals"]
+
+        goals = check(example)
+        self.assertEqual(goals, check(example.replace("视觉：", "视觉：L10+L02｜")))
+        self.assertIn("标签 16 件", goals["P01"]["验收"]["A01"]["期望"])
+        for field in ("目标", "意图", "重点", "验收"):
+            check(example.replace(field + "=", "缺项="), problem=field)
+        for task in ("Build", "P010 A01", "P01 A010", "P01\n- [ ] 1.2 P02 A01"):
+            check(example, task, "制作任务")
+        check(example.replace("验收=A01", "验收=A09"), problem="A09")
+        check(example.replace("A01 | 必选", "A01 | 可选"), problem="必选")
+        # Exercise two pages with a shared acceptance without prescribing presentation.
+        more = example.replace("| P01 |", "| P01、P02 |") + """
+## P02 复查
+视觉：目标=查找缺货｜意图=区分未命中和缺货｜重点=搜索条件｜验收=A02
+"""
+        check(more, problem="P02")
+        self.assertEqual(len(check(more, "P01 A01\n- [ ] 1.2 P02 A02")), 2)
+
+    def demo_change(self, legacy=False):
+        name = "lookup-stock"
+        def runner(command, *args, success=True):
+            params = [] if command == "init" else [name]
+            return self.call("openspec_runner.py", "--project", self.folder, command, *params, *args, success=success)
+
+        runner("init")
+        runner("start")
+        folder = self.folder / "openspec/changes" / name
+        spec = folder / "specs/stock/spec.md"
+        spec.parent.mkdir(parents=True)
+        spec.write_text("""# Spec Delta
+## Purpose
+让库管根据物料号精确查库存并核对可用量和计量单位，区分没有匹配记录与可用数量为零的不同情况，在输入有误时可清空条件并重新检索。
+## ADDED Requirements
+### Requirement: 精确查询
+系统 MUST 按物料号查库存。
+#### Scenario: 命中
+- **WHEN** 查询 M02
+- **THEN** 只显示标签 16 件
+""", encoding="utf8")
+        (folder / "proposal.md").write_text("# Proposal\n## Why\n查询库存\n", encoding="utf8")
+        (folder / "design.md").write_text("# Design\n## Context\n按物料号精确查找\n", encoding="utf8")
+        docs = self.folder / "docs"
+        docs.mkdir(exist_ok=True)
+        main = (SKILL / "references/page-spec.md").read_text("utf8").split("\x60\x60\x60markdown")[1].split("\x60\x60\x60")[0]
+        if legacy:
+            main = SPEC.replace("stock-lookup", name)
+        else:
+            main, cases = main.split("\n| 验收 |", 1)
+            main += "\ndocs/ACCEPTANCE_CHECKLIST.md\n"
+            (docs / "ACCEPTANCE_CHECKLIST.md").write_text("# 测试 v1\n| 验收 |" + cases, encoding="utf8")
+        (docs / "PRODUCT_SPEC.md").write_text(main, encoding="utf8")
+        tasks = folder / "tasks.md"
+        tasks.write_text("# Tasks\n- [ ] 1.1 查库存\n- [ ] 1.2 打包\n", encoding="utf8")
+        return runner, tasks
+
+    def test_resume_goals(self):
+        runner, tasks = self.demo_change()
+        args = ("approve", "--version", "v1", "--kind", "test")
+        self.assertIn("P01", runner(*args, success=False))
+        self.assertFalse((tasks.parent / "bsoft-approval.json").exists())
+        split = tasks.read_text("utf8").replace("查库存", "P01 查库存 A01") + "- [ ] 1.3 P01 重置 A02\n"
+        tasks.write_text(split, encoding="utf8")
+        runner(*args)
+        first = json.loads(runner("instructions", "apply"))["tasks"]
+        self.assertNotIn("pageGoals", first[1])
+        goal = first[0]["pageGoals"]["P01"]
+        self.assertEqual(set(goal), {"目标", "意图", "重点", "验收"})
+        self.assertEqual(list(goal["验收"]), ["A01"])
+        self.assertIn("M02", goal["验收"]["A01"]["步骤"])
+        reset = first[2]["pageGoals"]["P01"]
+        self.assertEqual(list(reset["验收"]), ["A02"])
+        self.assertEqual(reset["意图"], goal["意图"])
+        tasks.write_text(tasks.read_text("utf8").replace("[ ]", "[x]", 1), encoding="utf8")
+        resumed = json.loads(runner("instructions", "apply"))["tasks"][0]
+        self.assertTrue(resumed["done"])
+        self.assertEqual(goal, resumed["pageGoals"]["P01"])
+        checklist = self.folder / "docs/ACCEPTANCE_CHECKLIST.md"
+        checklist.write_text(checklist.read_text("utf8").replace("16 件", "20 件"), encoding="utf8")
+        self.assertIn("附件", runner("instructions", "apply", success=False))
+
+    def test_goal_evidence(self):
+        self.archive_demo(legacy=False)
+
+    def test_legacy_archive(self):
+        self.archive_demo(legacy=True)
+
+    def archive_demo(self, legacy):
+        import hashlib
+        runner, tasks = self.demo_change(legacy)
+        tasks.write_text(tasks.read_text("utf8").replace("查库存", "P01 查库存 A01、A02"), encoding="utf8")
+        runner("approve", "--version", "v1", "--kind", "test")
+        tasks.write_text(tasks.read_text("utf8").replace("[ ]", "[x]"), encoding="utf8")
+        demo = self.folder / "index.html"
+        demo.write_text("<h1>M02 标签 16 件</h1>", encoding="utf8")
+        report = self.folder / "docs/ACCEPTANCE.md"
+        header = ("变更编号：lookup-stock\n规格版本：v1\n必选验收：通过\n成品 SHA-256："
+                  + hashlib.sha256(demo.read_bytes()).hexdigest() + "\n")
+        report.write_text(header, encoding="utf8")
+        if not legacy:
+            proof = self.folder / "docs/evidence/result.json"
+            proof.parent.mkdir()
+            proof.touch()
+            row = "| V07 | P01 A01 | M02 标签 16 件 [观察](evidence/result.json) | 通过 |"
+            for bad in ("", row, row.replace("P01", "P010"), row.replace("A01", "A09"),
+                        row.replace("通过", "待核"), row.replace("result.json", "../PRODUCT_SPEC.md"),
+                        row.replace("result.json", "missing.json"), row.replace("M02 标签 16 件 ", "")):
+                with self.subTest(row=bad):
+                    report.write_text(header + bad, encoding="utf8")
+                    self.assertIn("V07", runner("archive", success=False))
+                    self.assertTrue(tasks.is_file())
+                    self.assertFalse((tasks.parent / "delivery").exists())
+            report.write_text(header + row, encoding="utf8")
+            proof.write_text('{"P01": "M02 标签 16 件"}', encoding="utf8")
+        archived = Path(json.loads(runner("archive"))["archive"]) / "delivery"
+        self.assertEqual((archived / "docs/ACCEPTANCE.md").read_bytes(), report.read_bytes())
+        if not legacy:
+            self.assertEqual((archived / "docs/evidence/result.json").read_bytes(), proof.read_bytes())
+        self.assertTrue(json.loads(runner("archive"))["alreadyArchived"])
 
     def test_theme(self):
         actual = json.loads(self.call("check_environment.py"))

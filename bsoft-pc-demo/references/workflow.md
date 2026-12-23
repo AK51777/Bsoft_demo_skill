@@ -27,7 +27,7 @@ $runner = Join-Path $skill 'scripts/openspec_runner.py'
 
 - 阅读[需求理解](requirement-analysis.md)、[业务分析](business-analysis.md)和[演示场景](demo-scenarios.md)。先从材料提取可核对的承诺，保留资料来源和已确认的业务口径，按任务选择深度。截图用于参考业务字段与布局。优先沿用用户明确的设计和资料优先级。关键差异最多集中询问两轮，可逆项写明默认值。
 - 有 D3/D4 时按[关键业务场景](business-scenarios.md)推演，再按[业务联动](business-linkage.md)明确共享数据、上下游和连续验收。用[规格模板](page-spec.md)编制一版完整主稿。按[工作台外框规则](components.md#工作台外框规则)补足适用的导航与交互。默认不在业务界面显示「演示模式」和刷新复位说明。复位办法随交付说明提供。
-- 在目标项目保存 `docs/PRODUCT_SPEC.md`。按 CLI 输出顺序完成提案、行为规格、设计和任务。变更引用同版主稿、适用的 B 场景、页面和验收编号。行为规格写具体条件、结果和反例，任务全部待办。不要把规划完成写成成品通过。
+- 在目标项目保存 `docs/PRODUCT_SPEC.md`。按 CLI 输出顺序完成提案、行为规格、设计和任务。变更引用同版主稿、适用的 B 场景、页面和验收编号。行为规格写具体条件、结果和反例。按[页面模板](page-spec.md)将页面目标落实到任务，同一任务写出 P 和关联必选 A。布局与组合组件可自主选择。任务全部待办。不要把规划完成写成成品通过。
 - 按[复核指南](spec-review.md)回查原文，手算样本，检查同一版本、引用和变更。`$count` 取自原始需求条数，不能从生成行数反推。无明确编号的请求按已提取的独立目标计数。展示版本、完整文件、代表路径和待决事项，等用户一次审阅。
 
 ```powershell
@@ -48,7 +48,7 @@ $runner = Join-Path $skill 'scripts/openspec_runner.py'
 & $python -B $runner --project $demo instructions $change apply
 ```
 
-读取实施指引列出的材料、任务与当前状态。完成且核实一项任务后勾选该项。用户已提供完整确认版且明确要求执行时，也先关联实际项目和当前变更，再记录该版确认。
+首次和续做都读取实施指引。按每项任务的 `pageGoals` 核对目标、意图、重点及验收步骤和期望。单页任务优先展示任务列出的必选 A，跨页任务或未单列用例时按各页视觉行取回。再回看确认稿中的字段、范围及异常。旧稿没有该字段时从 P 与 A 恢复要求。按业务效果自主组织页面，遵守用户明确指定的约束。完成且核实一项任务后勾选该项。用户已提供完整确认版且明确要求执行时，也先关联实际项目和当前变更，再记录该版确认。
 
 ## 业务数据与验收口径
 
@@ -64,7 +64,7 @@ $runner = Join-Path $skill 'scripts/openspec_runner.py'
 3. 有联动时在单文件内用现场输入或新生成的标识执行连续 A，过程中不复位，按[业务联动](business-linkage.md)核对适用 LQ 项和不变对照。记录来源、实际传递值和最终回查。
 4. 修复可处理的问题并复测，以必选项全部通过为完成条件。提交单文件成品、演示顺序、复位方法、验收结果和约定证据。无法执行或未通过的验收项标明状态及具体原因。
 
-对本次生成的可信单文件运行 `& $python -B (Join-Path $skill 'scripts/review_visual.py') --project $demo --browser`，检查返回的 sha256、screens 和 errors。无本机 Chrome、Edge 或启动受限时，去掉 --browser 仅做静态检查，另用实际浏览器补测并注明缺项。再按[视觉复核](visual-review.md)实测。仅源码检查通过时，浏览器与业务结论仍待执行。
+对本次生成的可信单文件运行 `& $python -B (Join-Path $skill 'scripts/review_visual.py') --project $demo --browser`，检查返回的 sha256、screens、errors 和 unmeasured。仅代表实际打开的首屏，缺失标记按适用性补测。无本机 Chrome、Edge 或启动受限时，去掉 --browser 仅做静态检查，另用实际浏览器补测并注明缺项。再按[视觉复核](visual-review.md)实测。仅源码检查通过时，浏览器与业务结论仍待执行。
 
 ## 交付记录与归档
 
@@ -74,7 +74,7 @@ $runner = Join-Path $skill 'scripts/openspec_runner.py'
 & $python -B (Join-Path $skill 'scripts/pack_html.py') $entry (Join-Path $demo 'index.html')
 ```
 
-把验收记录写入 `docs/ACCEPTANCE.md`。依规格编号记录步骤、期望值、实际结果、证据和结论，加上演示顺序和复位方法。将截图和浏览器实测数据放入 `docs/evidence/`。以下四项各保留独立一行，将示例值换成本次结果。
+把验收记录写入 `docs/ACCEPTANCE.md`。依规格编号记录步骤、期望值、实际结果、证据和结论，加上演示顺序和复位方法。将本版截图和浏览器实测数据放入 `docs/evidence/`。逐页按[视觉复核 V07](visual-review.md)记录目标达成情况与证据。以下四项各保留独立一行，将示例值换成本次结果。
 
 ```text
 变更编号：equipment-work-order-demo
@@ -83,7 +83,7 @@ $runner = Join-Path $skill 'scripts/openspec_runner.py'
 成品 SHA-256：本次 index.html 的实际 SHA-256
 ```
 
-按用户约定完成交付时，确认任务均已完成并核对必选项的实际结果。读取归档指引，再使用内置工具严格校验及归档。
+按用户约定完成交付时，从本版主稿与验收附表逐项核对所有必选 A 和页面目标。对照成品、报告与测量的摘要及实际值，发现冲突先复测，缺证据不得标通过。读取归档指引，再使用内置工具严格校验及归档。
 
 ```powershell
 & $python -B $runner --project $demo instructions $change archive

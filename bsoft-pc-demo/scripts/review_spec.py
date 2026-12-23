@@ -178,6 +178,68 @@ def check_linkage(spec, cases, errors):
     return {"links": len(links), "paths": paths}
 
 
+def table_rows(body):
+    for line in body.splitlines():
+        if line.lstrip().startswith("|"):
+            yield [c.strip().strip("*`").strip() for c in line.strip().strip("|").split("|")]
+
+
+def task_refs(line):
+    """An ID must be a whole token, including when surrounded by Chinese text."""
+    return set(re.findall(r"(?<![A-Za-z0-9_])[PA]\d{2,}(?![A-Za-z0-9_])", line))
+
+
+def required_cases(spec, checklist):
+    cases = {}
+    for cells in table_rows(spec + "\n" + checklist):
+        if len(cells) >= 4 and re.fullmatch(r"A\d{2,}", cells[0]):
+            aid, level, action, expected = cells[:4]
+            if aid in cases or level != "必选" or not action or not expected:
+                cases[aid] = None
+            else:
+                cases[aid] = {"步骤": action, "期望": expected}
+
+    return cases
+
+
+def page_goals(spec, cases, tasks, errors, *, visual=False):
+    """Read confirmed intent once per page. Keep legacy drafts on their original path."""
+    current = re.search(r"(?m)^视觉[：:](?:[^｜\n]*｜)*[ \t]*(?:目标|意图|重点|验收)[ \t]*=", spec)
+    if not current and not visual:
+        return {}
+    goals = {}
+    refs = [task_refs(line) for line in tasks]
+    for section in re.split(r"(?m)(?=^#{2,6}[ \t]+P\d{2,})", spec)[1:]:
+        page = re.match(r"^#+[ \t]+(P\d+)", section)[1]
+        rows = re.findall(r"(?m)^视觉[：:](.*)$", section)
+        row = rows[0].strip() if len(rows) == 1 else ""
+        if not current and re.fullmatch(
+            r"L(?:0[1-9]|10)(?:\+L(?:0[1-9]|10))*" +
+            "".join("｜" + k + r"=[^｜\n]*[^\s｜]" for k in ("首屏", "动作", "表达", "容器")), row
+        ):
+            continue
+        parts = row.split("｜")
+        if re.fullmatch(r"L\d+(?:\+L\d+)*", parts[0]):
+            parts.pop(0)  # Optional reference, never used in acceptance.
+        fields = {k.strip(): v.strip() for k, _, v in (s.partition("=") for s in parts)}
+        missing = [k for k in ("目标", "意图", "重点", "验收")
+                   if fields.get(k, "") in {"", "待定", "待补", "无", "略", "-", "同上"}]
+        if missing or len(parts) != 4:
+            errors.append(f"{page} 请按视觉模板补齐或核对 {'、'.join(missing) or '目标、意图、重点、验收'}")
+            continue
+        aids = re.split("[、,， ]+", fields["验收"])
+        if any(not cases.get(a) for a in aids):
+            errors.append(f"{page} 验收须引用已定义且有步骤和期望的必选 A，收到 {fields['验收']}")
+            continue
+        if not any(page in ids and ids.intersection(aids) for ids in refs):
+            errors.append(f"{page} 制作任务须在同一项关联该页和对应必选验收 {fields['验收']}")
+        fields["验收"] = {a: cases[a] for a in aids}
+        goals[page] = fields
+    if current and not goals and not errors:
+        errors.append("视觉目标必须写在对应的 P 页面内")
+    return goals
+
+
 def check(project, count, visual=False, business=False, linkage=False):
     business = business or linkage
     visual = visual or business
@@ -204,22 +266,10 @@ def check(project, count, visual=False, business=False, linkage=False):
     requirements, cases = {}, []
     source_rows, examples = {}, {}
     pages = re.findall(r"^#{2,6}\s+(P\d{2,})(?!\d)", spec, re.M)
-    if visual:
-        for section in re.split(r"(?m)(?=^#{2,6}\s+P\d{2,})", spec)[1:]:
-            page = re.match(r"^#{2,6}\s+(P\d+)", section)[1]
-            lines = re.findall(r"(?m)^视觉[：:](.*)$", section)
-            if len(lines) != 1 or not re.fullmatch(
-                r"L(?:0[1-9]|10)(?:\+L(?:0[1-9]|10))*" +
-                "".join("｜" + k + r"=[^｜\n]*[^\s｜]" for k in ("首屏","动作","表达","容器")), lines[0].strip()
-            ):
-                errors.append(f"{page} 请按视觉设计模板明确布局、首屏、动作、表达、容器")
     for path, body in files.items():
         if TICK.search(body):
             errors.append(f"{path.name} 规划阶段出现已勾选项")
-        for line in body.splitlines():
-            if not line.lstrip().startswith("|"):
-                continue
-            cols = [c.strip().strip("*`").strip() for c in line.strip().strip("|").split("|")]
+        for cols in table_rows(body):
             key = cols[0]
             if re.fullmatch(r"R\d{2,}", key) and path == main:
                 if key in requirements:
@@ -267,10 +317,14 @@ def check(project, count, visual=False, business=False, linkage=False):
         errors.append("页面未关联任何需求 " + names(set(pages) - linked))
     tasks = project / "openspec/changes" / change / "tasks.md"
     task_text = tasks.read_text(encoding="utf-8-sig")
-    pending = len(re.findall(r"(?m)^\s*-\s+\[ \]", task_text))
+    pending_tasks = re.findall(r"(?m)^[ \t]*-[ \t]+\[ \][ \t]+(.+)$", task_text)
+    pending = len(pending_tasks)
+    required = required_cases(spec, files.get(project / "docs/ACCEPTANCE_CHECKLIST.md", ""))
+    goals = page_goals(spec, required, pending_tasks, errors, visual=visual)
     if TICK.search(task_text) or not pending:
         errors.append("规划阶段实施任务应为未勾选的待办")
-    return {"ok": not errors, "version": version, "change": change, "requirements": len(requirements),
+    return {"ok": not errors, "pageGoals": goals, "scope": "规格结构和任务引用，设计效果待实测",
+            "version": version, "change": change, "requirements": len(requirements),
             "capabilityLinks": capabilities, "scenes": scenes, "linkage": linked_cases, "pages": len(pages), "cases": len(cases), "pendingTasks": pending, "errors": errors}
 
 
